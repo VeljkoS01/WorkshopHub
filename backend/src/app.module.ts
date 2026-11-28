@@ -8,6 +8,7 @@ import { WorkshopsModule } from './workshops/workshops.module.js';
 import { UsersModule } from './users/users.module.js';
 import { CategoriesModule } from './categories/categories.module.js';
 import { SessionsModule } from './sessions/sessions.module.js';
+import { AuthModule } from './auth/auth.module.js';
 
 @Module({
     imports: [
@@ -36,7 +37,9 @@ import { SessionsModule } from './sessions/sessions.module.js';
 
         CategoriesModule,
 
-        SessionsModule
+        SessionsModule,
+
+        AuthModule
     ],
     controllers: [AppController],
     providers: [AppService]
