@@ -4,25 +4,26 @@ import {
     Injectable,
     UnauthorizedException
 } from '@nestjs/common';
-
 import bcrypt from 'bcrypt';
 import type { OnModuleInit } from '@nestjs/common';
 import { randomBytes } from 'node:crypto';
-
 import type { LoginDto } from './dto/login.dto.js';
-import type { UserEntity } from '../users/user.entity.js';
-
 import { UsersService } from '../users/users.service.js';
-
 import type { RegisterDto } from './dto/register.dto.js';
 import type { RegisteredUserDto } from './dto/registered-user.dto.js';
+import { toPublicUser } from './public-user.mapper.js';
+import { JwtService } from '@nestjs/jwt';
+import type { LoginResponseDto } from './dto/login-response.dto.js';
 
 @Injectable()
 export class AuthService implements OnModuleInit {
 
     private dummyPasswordHash!: string;
 
-    constructor(private readonly usersService: UsersService) {}
+    constructor(
+        private readonly usersService: UsersService,
+        private readonly jwtService: JwtService
+    ) {}
 
     async onModuleInit(): Promise<void> {
         this.dummyPasswordHash = await bcrypt.hash(
@@ -55,10 +56,10 @@ export class AuthService implements OnModuleInit {
             passwordHash
         );
 
-        return this.toPublicUser(user);
+        return toPublicUser(user);
     }
 
-    async login(dto: LoginDto): Promise<RegisteredUserDto> {
+    async login(dto: LoginDto): Promise<LoginResponseDto> {
 
         if (Buffer.byteLength(dto.password, 'utf8') > 72) {
             throw new BadRequestException(
@@ -66,9 +67,11 @@ export class AuthService implements OnModuleInit {
             );
         }
 
-        const user = await this.usersService.findByEmailWithPassword(dto.email);
+        const user = await this.usersService
+            .findByEmailWithPassword(dto.email);
 
-        const passwordHash = user?.passwordHash ?? this.dummyPasswordHash;
+        const passwordHash =
+            user?.passwordHash ?? this.dummyPasswordHash;
 
         const isPasswordValid = await bcrypt.compare(
             dto.password,
@@ -81,17 +84,14 @@ export class AuthService implements OnModuleInit {
             );
         }
 
-        return this.toPublicUser(user);
-    }
+        const accessToken = await this.jwtService.signAsync({
+            sub: user.id
+        });
 
-    private toPublicUser(user: UserEntity): RegisteredUserDto {
         return {
-            id: user.id,
-            name: user.name,
-            email: user.email,
-            role: user.role,
-            isActive: user.isActive,
-            createdAt: user.createdAt
+            accessToken,
+            user: toPublicUser(user)
         };
     }
+    
 }

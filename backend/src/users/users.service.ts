@@ -18,6 +18,10 @@ export class UsersService {
         private readonly usersRepository: Repository<UserEntity>
     ) {}
 
+    findById(id: number): Promise<UserEntity | null> {
+        return this.usersRepository.findOneBy({ id });
+    }
+    
     findByEmail(email: string): Promise<UserEntity | null> {
         return this.usersRepository.findOneBy({ email });
     }
