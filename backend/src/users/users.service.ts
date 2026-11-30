@@ -22,6 +22,14 @@ export class UsersService {
         return this.usersRepository.findOneBy({ email });
     }
 
+    findByEmailWithPassword(email: string): Promise<UserEntity | null> {
+        return this.usersRepository
+            .createQueryBuilder('user')
+            .addSelect('user.passwordHash')
+            .where('user.email = :email', { email })
+            .getOne();
+    }
+
     async create(
         name: string,
         email: string,
