@@ -4,12 +4,17 @@ import {
     Get,
     Param,
     ParseIntPipe,
-    Post
+    Post,
+    UseGuards
 } from '@nestjs/common';
 
 import { SessionsService } from './sessions.service.js';
 import { CreateSessionDto } from './dto/create-session.dto.js';
 import type { SessionEntity } from './session.entity.js';
+import { UserRole } from '../users/user-role.enum.js';
+import { Roles } from '../auth/decorators/roles.decorator.js';
+import { RolesGuard } from '../auth/roles.guard.js';
+import { JwtAuthGuard } from '../auth/jwt-auth.guard.js';
 
 @Controller('workshops/:workshopId/sessions')
 export class SessionsController {
@@ -31,6 +36,9 @@ export class SessionsController {
         return this.sessionsService.findOne(workshopId, id);
     }
 
+
+    @UseGuards(JwtAuthGuard, RolesGuard)
+    @Roles(UserRole.ORGANIZER, UserRole.ADMIN)
     @Post()
     create(@Param('workshopId', ParseIntPipe) workshopId: number, @Body() dto: CreateSessionDto): Promise<SessionEntity> {
         return this.sessionsService.create(workshopId, dto);

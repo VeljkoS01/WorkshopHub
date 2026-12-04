@@ -7,13 +7,14 @@ import { AuthService } from './auth.service.js';
 import { UsersModule } from '../users/users.module.js';
 import { JwtStrategy } from './jwt.strategy.js';
 import { JwtAuthGuard } from './jwt-auth.guard.js';
-
+import { RolesGuard } from './roles.guard.js';
 import {
     getJwtSecret,
     JWT_ACCESS_TTL_SECONDS,
     JWT_ISSUER,
     JWT_AUDIENCE
 } from './jwt.config.js';
+
 
 @Module({
     imports: [
@@ -42,8 +43,12 @@ import {
     providers: [
         AuthService,
         JwtStrategy,
-        JwtAuthGuard
+        JwtAuthGuard,
+        RolesGuard
     ],
-    exports: [JwtAuthGuard]
+    exports: [
+        JwtAuthGuard,
+        RolesGuard
+    ]
 })
 export class AuthModule {}
