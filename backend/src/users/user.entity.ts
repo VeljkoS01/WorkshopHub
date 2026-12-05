@@ -2,10 +2,14 @@ import {
     Column,
     CreateDateColumn,
     Entity,
-    PrimaryGeneratedColumn
+    PrimaryGeneratedColumn,
+    OneToMany
 } from 'typeorm';
 
+import type { Relation } from 'typeorm';
+
 import { UserRole } from './user-role.enum.js';
+import { WorkshopEntity } from '../workshops/workshop.entity.js';
 
 @Entity('users')
 export class UserEntity {
@@ -22,7 +26,12 @@ export class UserEntity {
     @Column({ type: 'varchar', length: 255, select: false })
     passwordHash!: string;
 
-    @Column({ type: 'enum', enum: UserRole, enumName: 'user_role', default: UserRole.STUDENT })
+    @Column({
+        type: 'enum',
+        enum: UserRole,
+        enumName: 'user_role',
+        default: UserRole.STUDENT
+    })
     role!: UserRole;
 
     @CreateDateColumn({ type: 'timestamptz' })
@@ -30,4 +39,7 @@ export class UserEntity {
 
     @Column({ type: 'boolean', default: true })
     isActive!: boolean;
+
+    @OneToMany(() => WorkshopEntity, workshop => workshop.organizer)
+    workshops!: Relation<WorkshopEntity[]>;
 }

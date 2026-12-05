@@ -12,6 +12,8 @@ import type { Repository } from 'typeorm';
 import { SessionEntity } from './session.entity.js';
 import { WorkshopEntity } from '../workshops/workshop.entity.js';
 import type { CreateSessionDto } from './dto/create-session.dto.js';
+import type { RegisteredUserDto } from '../auth/dto/registered-user.dto.js';
+import { assertCanManageWorkshop } from '../workshops/workshop-access.js';
 
 @Injectable()
 export class SessionsService {
@@ -56,7 +58,8 @@ export class SessionsService {
 
     async create(
         workshopId: number,
-        dto: CreateSessionDto
+        dto: CreateSessionDto,
+        user: RegisteredUserDto
     ): Promise<SessionEntity> {
 
         const startsAt = new Date(dto.startsAt);
@@ -84,6 +87,8 @@ export class SessionsService {
                     `Workshop with id ${workshopId} not found`
                 );
             }
+
+            assertCanManageWorkshop(workshop, user);
 
             const repository = manager.getRepository(SessionEntity);
 

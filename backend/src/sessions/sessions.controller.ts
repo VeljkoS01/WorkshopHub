@@ -15,6 +15,8 @@ import { UserRole } from '../users/user-role.enum.js';
 import { Roles } from '../auth/decorators/roles.decorator.js';
 import { RolesGuard } from '../auth/roles.guard.js';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard.js';
+import type { RegisteredUserDto } from '../auth/dto/registered-user.dto.js';
+import { CurrentUser } from '../auth/decorators/current-user.decorator.js';
 
 @Controller('workshops/:workshopId/sessions')
 export class SessionsController {
@@ -40,7 +42,11 @@ export class SessionsController {
     @UseGuards(JwtAuthGuard, RolesGuard)
     @Roles(UserRole.ORGANIZER, UserRole.ADMIN)
     @Post()
-    create(@Param('workshopId', ParseIntPipe) workshopId: number, @Body() dto: CreateSessionDto): Promise<SessionEntity> {
-        return this.sessionsService.create(workshopId, dto);
+    create(
+        @Param('workshopId', ParseIntPipe) workshopId: number, 
+        @Body() dto: CreateSessionDto,
+        @CurrentUser() user: RegisteredUserDto
+    ): Promise<SessionEntity> {
+        return this.sessionsService.create(workshopId, dto, user);
     }
 }
