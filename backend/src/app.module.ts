@@ -1,7 +1,6 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
-
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { WorkshopsModule } from './workshops/workshops.module.js';
@@ -9,6 +8,7 @@ import { UsersModule } from './users/users.module.js';
 import { CategoriesModule } from './categories/categories.module.js';
 import { SessionsModule } from './sessions/sessions.module.js';
 import { AuthModule } from './auth/auth.module.js';
+import { UserAdministrationModule } from './users/administration/user-administration.module.js';
 
 @Module({
     imports: [
@@ -39,7 +39,9 @@ import { AuthModule } from './auth/auth.module.js';
 
         SessionsModule,
 
-        AuthModule
+        AuthModule,
+
+        UserAdministrationModule
     ],
     controllers: [AppController],
     providers: [AppService]
