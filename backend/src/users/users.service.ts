@@ -4,11 +4,14 @@ import {
 } from '@nestjs/common';
 
 import { InjectRepository } from '@nestjs/typeorm';
-import { QueryFailedError } from 'typeorm';
 import type { Repository } from 'typeorm';
 
 import { UserEntity } from './user.entity.js';
 import { UserRole } from './user-role.enum.js';
+
+import { isPostgresError } from '../database/utils/postgres-error.js';
+
+const USER_EMAIL_CONSTRAINT = 'UQ_97672ac88f789774dd47f7c8be3';
 
 @Injectable()
 export class UsersService {
@@ -18,20 +21,23 @@ export class UsersService {
         private readonly usersRepository: Repository<UserEntity>
     ) {}
 
-    findById(id: number): Promise<UserEntity | null> {
-        return this.usersRepository.findOneBy({ id });
-    }
-    
     findByEmail(email: string): Promise<UserEntity | null> {
+
         return this.usersRepository.findOneBy({ email });
     }
 
     findByEmailWithPassword(email: string): Promise<UserEntity | null> {
+
         return this.usersRepository
             .createQueryBuilder('user')
             .addSelect('user.passwordHash')
             .where('user.email = :email', { email })
             .getOne();
+    }
+
+    findById(id: number): Promise<UserEntity | null> {
+
+        return this.usersRepository.findOneBy({ id });
     }
 
     async create(
@@ -49,23 +55,21 @@ export class UsersService {
         });
 
         try {
+
             return await this.usersRepository.save(user);
+
         } catch (error) {
 
-            if (error instanceof QueryFailedError) {
-                const driverError = error.driverError as {
-                    code?: string;
-                    constraint?: string;
-                };
-
-                if (
-                    driverError.code === '23505' &&
-                    driverError.constraint === 'UQ_97672ac88f789774dd47f7c8be3'
-                ) {
-                    throw new ConflictException(
-                        'Email is already registered'
-                    );
-                }
+            if (
+                isPostgresError(
+                    error,
+                    '23505',
+                    USER_EMAIL_CONSTRAINT
+                )
+            ) {
+                throw new ConflictException(
+                    'Email is already registered'
+                );
             }
 
             throw error;
