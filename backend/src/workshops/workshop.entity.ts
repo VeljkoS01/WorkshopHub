@@ -13,6 +13,7 @@ import type { Relation } from 'typeorm';
 import { CategoryEntity } from '../categories/category.entity.js';
 import { SessionEntity } from '../sessions/session.entity.js';
 import { UserEntity } from '../users/user.entity.js';
+import { EnrollmentEntity } from '../enrollments/enrollment.entity.js';
 
 @Entity('workshops')
 @Check('CHK_workshops_capacity', '"capacity" >= 1')
@@ -63,4 +64,7 @@ export class WorkshopEntity {
 
     @OneToMany(() => SessionEntity, session => session.workshop)
     sessions!: Relation<SessionEntity[]>;
+
+    @OneToMany(() => EnrollmentEntity, enrollment => enrollment.workshop)
+    enrollments!: Relation<EnrollmentEntity[]>;
 }

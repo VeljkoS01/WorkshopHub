@@ -9,6 +9,7 @@ import { CategoriesModule } from './categories/categories.module.js';
 import { SessionsModule } from './sessions/sessions.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import { UserAdministrationModule } from './users/administration/user-administration.module.js';
+import { EnrollmentsModule } from './enrollments/enrollments.module.js';
 
 @Module({
     imports: [
@@ -41,7 +42,9 @@ import { UserAdministrationModule } from './users/administration/user-administra
 
         AuthModule,
 
-        UserAdministrationModule
+        UserAdministrationModule,
+
+        EnrollmentsModule
     ],
     controllers: [AppController],
     providers: [AppService]

@@ -10,6 +10,7 @@ import type { Relation } from 'typeorm';
 
 import { UserRole } from './user-role.enum.js';
 import { WorkshopEntity } from '../workshops/workshop.entity.js';
+import { EnrollmentEntity } from '../enrollments/enrollment.entity.js';
 
 @Entity('users')
 export class UserEntity {
@@ -42,4 +43,7 @@ export class UserEntity {
 
     @OneToMany(() => WorkshopEntity, workshop => workshop.organizer)
     workshops!: Relation<WorkshopEntity[]>;
+
+    @OneToMany(() => EnrollmentEntity, enrollment => enrollment.student)
+    enrollments!: Relation<EnrollmentEntity[]>;
 }

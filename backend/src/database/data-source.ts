@@ -6,6 +6,7 @@ import { WorkshopEntity } from '../workshops/workshop.entity.js';
 import { UserEntity } from '../users/user.entity.js';
 import { CategoryEntity } from '../categories/category.entity.js';
 import { SessionEntity } from '../sessions/session.entity.js';
+import { EnrollmentEntity } from '../enrollments/enrollment.entity.js';
 
 config({ path: resolve(process.cwd(), '../.env') });
 
@@ -20,7 +21,8 @@ export default new DataSource({
         WorkshopEntity,
         UserEntity,
         CategoryEntity,
-        SessionEntity
+        SessionEntity,
+        EnrollmentEntity
     ],
     migrations: ['src/database/migrations/*.ts'],
     synchronize: false
