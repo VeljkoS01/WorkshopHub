@@ -5,7 +5,11 @@ import {
     Param,
     ParseIntPipe,
     Post,
-    UseGuards
+    UseGuards,
+    Patch,
+    Delete,
+    HttpCode,
+    HttpStatus
 } from '@nestjs/common';
 
 import { SessionsService } from './sessions.service.js';
@@ -17,6 +21,7 @@ import { RolesGuard } from '../auth/roles.guard.js';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard.js';
 import type { RegisteredUserDto } from '../auth/dto/registered-user.dto.js';
 import { CurrentUser } from '../auth/decorators/current-user.decorator.js';
+import { UpdateSessionDto } from './dto/update-session.dto.js';
 
 @Controller('workshops/:workshopId/sessions')
 export class SessionsController {
@@ -48,5 +53,35 @@ export class SessionsController {
         @CurrentUser() user: RegisteredUserDto
     ): Promise<SessionEntity> {
         return this.sessionsService.create(workshopId, dto, user);
+    }
+
+    @UseGuards(JwtAuthGuard, RolesGuard)
+    @Roles(UserRole.ORGANIZER, UserRole.ADMIN)
+    @Patch(':id')
+    update(
+        @Param('workshopId', ParseIntPipe) workshopId: number,
+        @Param('id', ParseIntPipe) id: number,
+        @Body() dto: UpdateSessionDto,
+        @CurrentUser() user: RegisteredUserDto
+    ): Promise<SessionEntity> {
+
+        return this.sessionsService.update(
+            workshopId,
+            id,
+            dto,
+            user
+        );
+    }
+
+    @UseGuards(JwtAuthGuard, RolesGuard)
+    @Roles(UserRole.ORGANIZER, UserRole.ADMIN)
+    @Delete(':id')
+    @HttpCode(HttpStatus.NO_CONTENT)
+    remove(
+        @Param('workshopId', ParseIntPipe) workshopId: number,
+        @Param('id', ParseIntPipe) id: number,
+        @CurrentUser() user: RegisteredUserDto
+    ): Promise<void> {
+        return this.sessionsService.remove(workshopId, id, user);
     }
 }
