@@ -1,18 +1,10 @@
-import {
-    ConflictException,
-    Injectable,
-    NotFoundException
-} from '@nestjs/common';
-
+import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
 import type { Repository } from 'typeorm';
-
 import { CategoryEntity } from './category.entity.js';
-
 import type { CreateCategoryDto } from './dto/create-category.dto.js';
 import type { UpdateCategoryDto } from './dto/update-category.dto.js';
-
 import { isPostgresError } from '../database/utils/postgres-error.js';
 
 const CATEGORY_NAME_CONSTRAINT = 'UQ_categories_name';
@@ -36,8 +28,7 @@ export class CategoriesService {
 
     async findOneBy(id: number): Promise<CategoryEntity> {
 
-        const category =
-            await this.categoriesRepository.findOneBy({ id });
+        const category = await this.categoriesRepository.findOneBy({ id });
 
         if (!category) {
             throw new NotFoundException(
@@ -86,8 +77,7 @@ export class CategoriesService {
                 'READ COMMITTED',
                 async manager => {
 
-                    const repository =
-                        manager.getRepository(CategoryEntity);
+                    const repository = manager.getRepository(CategoryEntity);
 
                     const category = await repository.findOne({
                         where: { id },
@@ -128,8 +118,7 @@ export class CategoriesService {
 
         try {
 
-            const result =
-                await this.categoriesRepository.delete(id);
+            const result = await this.categoriesRepository.delete(id);
 
             if (!result.affected) {
                 throw new NotFoundException(

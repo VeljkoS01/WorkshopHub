@@ -1,18 +1,9 @@
-import {
-    ConflictException,
-    ForbiddenException,
-    Injectable,
-    NotFoundException,
-    UnauthorizedException
-} from '@nestjs/common';
-
+import { ConflictException, ForbiddenException, Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
 import type { Repository } from 'typeorm';
-
 import { UserEntity } from '../user.entity.js';
 import { UserRole } from '../user-role.enum.js';
-
 import { toPublicUser } from '../../auth/public-user.mapper.js';
 import type { RegisteredUserDto } from '../../auth/dto/registered-user.dto.js';
 

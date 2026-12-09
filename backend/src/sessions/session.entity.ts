@@ -1,13 +1,4 @@
-import {
-    Check,
-    Column,
-    Entity,
-    Index,
-    JoinColumn,
-    ManyToOne,
-    PrimaryGeneratedColumn
-} from 'typeorm';
-
+import {Check, Column, Entity, Index, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
 import type { Relation } from 'typeorm';
 import { WorkshopEntity } from '../workshops/workshop.entity.js';
 

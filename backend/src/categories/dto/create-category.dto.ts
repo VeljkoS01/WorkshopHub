@@ -1,10 +1,5 @@
 import { Transform } from 'class-transformer';
-
-import {
-    IsString,
-    IsNotEmpty,
-    MaxLength
-} from 'class-validator';
+import { IsString, IsNotEmpty, MaxLength } from 'class-validator';
 
 export class CreateCategoryDto {
 

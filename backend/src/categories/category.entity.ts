@@ -1,11 +1,4 @@
-import {
-    Column,
-    Entity,
-    OneToMany,
-    PrimaryGeneratedColumn,
-    Unique
-} from 'typeorm';
-
+import { Column, Entity, OneToMany, PrimaryGeneratedColumn, Unique } from 'typeorm';
 import type { Relation } from 'typeorm';
 import { WorkshopEntity } from '../workshops/workshop.entity.js';
 
@@ -13,9 +6,7 @@ import { WorkshopEntity } from '../workshops/workshop.entity.js';
 @Unique('UQ_categories_name', ['name'])
 export class CategoryEntity {
 
-    @PrimaryGeneratedColumn({
-        primaryKeyConstraintName: 'PK_categories_id'
-    })
+    @PrimaryGeneratedColumn({ primaryKeyConstraintName: 'PK_categories_id'})
     id!: number;
 
     @Column({ type: 'varchar', length: 30 })

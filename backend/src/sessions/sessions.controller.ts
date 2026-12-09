@@ -1,17 +1,4 @@
-import {
-    Body,
-    Controller,
-    Get,
-    Param,
-    ParseIntPipe,
-    Post,
-    UseGuards,
-    Patch,
-    Delete,
-    HttpCode,
-    HttpStatus
-} from '@nestjs/common';
-
+import { Body, Controller, Get, Param, ParseIntPipe, Post, UseGuards, Patch, Delete, HttpCode, HttpStatus } from '@nestjs/common';
 import { SessionsService } from './sessions.service.js';
 import { CreateSessionDto } from './dto/create-session.dto.js';
 import type { SessionEntity } from './session.entity.js';
@@ -31,7 +18,9 @@ export class SessionsController {
     ) {}
 
     @Get()
-    findAll(@Param('workshopId', ParseIntPipe) workshopId: number): Promise<SessionEntity[]> {
+    findAll(
+        @Param('workshopId', ParseIntPipe) workshopId: number
+    ): Promise<SessionEntity[]> {
         return this.sessionsService.findAll(workshopId);
     }
 

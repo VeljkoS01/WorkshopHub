@@ -9,6 +9,8 @@ import { WorkshopEntity } from './workshop.entity.js';
 import { CategoryEntity } from '../categories/category.entity.js';
 import { DataSource } from 'typeorm';
 import { assertCanManageWorkshop } from './workshop-access.js';
+import type { QueryWorkshopsDto, WorkshopSortField } from './dto/query-workshops.dto.js';
+import type { PaginatedWorkshops } from './paginated-workshops.type.js';
 
 @Injectable()
 export class WorkshopsService {
@@ -20,12 +22,104 @@ export class WorkshopsService {
         private readonly dataSource: DataSource
     ) {}
 
-    findAll(): Promise<WorkshopEntity[]> {
-        return this.workshopsRepository.find({
-            relations: {
-                category: true
+    async findAll(
+        query: QueryWorkshopsDto
+    ): Promise<PaginatedWorkshops> {
+
+        const {
+            search,
+            categoryId,
+            organizerId,
+            availableOnly,
+            sortBy,
+            sortOrder,
+            page,
+            limit
+        } = query;
+
+        const builder = this.workshopsRepository
+            .createQueryBuilder('workshop')
+            .leftJoinAndSelect(
+                'workshop.category',
+                'category'
+            );
+
+        if (search) {
+
+            const escapedSearch = search.replace(
+                /[!%_]/g,
+                character => `!${character}`
+            );
+
+            builder.andWhere(
+                `(
+                    workshop.title ILIKE :search ESCAPE '!'
+                    OR workshop.description ILIKE :search ESCAPE '!'
+                )`,
+                {
+                    search: `%${escapedSearch}%`
+                }
+            );
+        }
+
+        if (categoryId !== undefined) {
+
+            builder.andWhere(
+                'workshop.categoryId = :categoryId',
+                { categoryId }
+            );
+        }
+
+        if (organizerId !== undefined) {
+
+            builder.andWhere(
+                'workshop.organizerId = :organizerId',
+                { organizerId }
+            );
+        }
+
+        if (availableOnly === 'true') {
+
+            builder.andWhere(
+                'workshop.enrolled < workshop.capacity'
+            );
+        }
+
+        const sortColumns: Record<WorkshopSortField, string> = {
+            id: 'workshop.id',
+            title: 'workshop.title',
+            capacity: 'workshop.capacity',
+            enrolled: 'workshop.enrolled'
+        };
+
+        builder.orderBy(
+            sortColumns[sortBy],
+            sortOrder
+        );
+
+        if (sortBy !== 'id') {
+
+            builder.addOrderBy(
+                'workshop.id',
+                'ASC'
+            );
+        }
+
+        builder
+            .skip((page - 1) * limit)
+            .take(limit);
+
+        const [data, total] = await builder.getManyAndCount();
+
+        return {
+            data,
+            meta: {
+                total,
+                page,
+                limit,
+                totalPages: Math.ceil(total / limit)
             }
-        });
+        };
     }
 
     async findOneBy(id: number): Promise<WorkshopEntity> {

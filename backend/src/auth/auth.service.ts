@@ -1,9 +1,4 @@
-import {
-    BadRequestException,
-    ConflictException,
-    Injectable,
-    UnauthorizedException
-} from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, UnauthorizedException } from '@nestjs/common';
 import bcrypt from 'bcrypt';
 import type { OnModuleInit } from '@nestjs/common';
 import { randomBytes } from 'node:crypto';
@@ -70,8 +65,7 @@ export class AuthService implements OnModuleInit {
         const user = await this.usersService
             .findByEmailWithPassword(dto.email);
 
-        const passwordHash =
-            user?.passwordHash ?? this.dummyPasswordHash;
+        const passwordHash = user?.passwordHash ?? this.dummyPasswordHash;
 
         const isPasswordValid = await bcrypt.compare(
             dto.password,

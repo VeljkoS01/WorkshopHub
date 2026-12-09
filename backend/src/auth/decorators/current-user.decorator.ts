@@ -1,10 +1,5 @@
-import {
-    createParamDecorator,
-    UnauthorizedException
-} from '@nestjs/common';
-
+import { createParamDecorator, UnauthorizedException } from '@nestjs/common';
 import type { ExecutionContext } from '@nestjs/common';
-
 import type { RegisteredUserDto } from '../dto/registered-user.dto.js';
 
 export const CurrentUser = createParamDecorator(

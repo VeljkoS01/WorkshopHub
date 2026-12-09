@@ -1,14 +1,8 @@
-import {
-    ConflictException,
-    Injectable
-} from '@nestjs/common';
-
+import { ConflictException, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import type { Repository } from 'typeorm';
-
 import { UserEntity } from './user.entity.js';
 import { UserRole } from './user-role.enum.js';
-
 import { isPostgresError } from '../database/utils/postgres-error.js';
 
 const USER_EMAIL_CONSTRAINT = 'UQ_97672ac88f789774dd47f7c8be3';

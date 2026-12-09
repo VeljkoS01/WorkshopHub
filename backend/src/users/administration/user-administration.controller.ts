@@ -1,25 +1,12 @@
-import {
-    Body,
-    Controller,
-    Get,
-    Param,
-    ParseIntPipe,
-    Patch,
-    UseGuards
-} from '@nestjs/common';
-
+import { Body, Controller, Get, Param, ParseIntPipe, Patch, UseGuards } from '@nestjs/common';
 import { UserAdministrationService } from './user-administration.service.js';
-
 import { JwtAuthGuard } from '../../auth/jwt-auth.guard.js';
 import { RolesGuard } from '../../auth/roles.guard.js';
 import { Roles } from '../../auth/decorators/roles.decorator.js';
 import { CurrentUser } from '../../auth/decorators/current-user.decorator.js';
-
 import { UserRole } from '../user-role.enum.js';
-
 import { UpdateUserRoleDto } from './dto/update-user-role.dto.js';
 import { UpdateUserStatusDto } from './dto/update-user-status.dto.js';
-
 import type { RegisteredUserDto } from '../../auth/dto/registered-user.dto.js';
 
 @UseGuards(JwtAuthGuard, RolesGuard)

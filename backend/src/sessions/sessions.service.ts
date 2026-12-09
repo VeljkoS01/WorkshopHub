@@ -1,33 +1,12 @@
-import {
-    BadRequestException,
-    ConflictException,
-    Injectable,
-    NotFoundException
-} from '@nestjs/common';
-
+import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-
-import {
-    DataSource,
-    LessThan,
-    MoreThan,
-    Not
-} from 'typeorm';
-
-import type {
-    EntityManager,
-    FindOptionsWhere,
-    Repository
-} from 'typeorm';
-
+import { DataSource, LessThan, MoreThan, Not } from 'typeorm';
+import type { EntityManager, FindOptionsWhere, Repository } from 'typeorm';
 import { SessionEntity } from './session.entity.js';
 import { WorkshopEntity } from '../workshops/workshop.entity.js';
-
 import type { CreateSessionDto } from './dto/create-session.dto.js';
 import type { UpdateSessionDto } from './dto/update-session.dto.js';
-
 import type { RegisteredUserDto } from '../auth/dto/registered-user.dto.js';
-
 import { assertCanManageWorkshop } from '../workshops/workshop-access.js';
 
 @Injectable()
@@ -92,8 +71,7 @@ export class SessionsService {
                     user
                 );
 
-                const repository =
-                    manager.getRepository(SessionEntity);
+                const repository = manager.getRepository(SessionEntity);
 
                 await this.assertNoOverlap(
                     repository,
@@ -141,8 +119,7 @@ export class SessionsService {
                     user
                 );
 
-                const repository =
-                    manager.getRepository(SessionEntity);
+                const repository = manager.getRepository(SessionEntity);
 
                 const session = await repository.findOneBy({
                     id,
@@ -200,8 +177,7 @@ export class SessionsService {
                     user
                 );
 
-                const repository =
-                    manager.getRepository(SessionEntity);
+                const repository = manager.getRepository(SessionEntity);
 
                 const result = await repository.delete({
                     id,
@@ -274,8 +250,7 @@ export class SessionsService {
             where.id = Not(excludedSessionId);
         }
 
-        const overlappingSession =
-            await repository.findOneBy(where);
+        const overlappingSession = await repository.findOneBy(where);
 
         if (overlappingSession) {
             throw new ConflictException(

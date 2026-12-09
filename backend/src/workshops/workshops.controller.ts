@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Param, ParseIntPipe, Patch, Delete, HttpCode, UseGuards } from '@nestjs/common';
+import { Controller, Get, Post, Body, Param, ParseIntPipe, Patch, Delete, HttpCode, UseGuards, Query } from '@nestjs/common';
 import { CreateWorkshopDto } from './dto/create-workshop.dto.js';
 import { UpdateWorkshopDto } from './dto/update-workshop.dto.js';
 import type { RegisteredUserDto } from '../auth/dto/registered-user.dto.js';
@@ -9,6 +9,8 @@ import { RolesGuard } from '../auth/roles.guard.js';
 import { Roles } from '../auth/decorators/roles.decorator.js';
 import { UserRole } from '../users/user-role.enum.js';
 import { CurrentUser } from '../auth/decorators/current-user.decorator.js';
+import { QueryWorkshopsDto } from './dto/query-workshops.dto.js';
+import type { PaginatedWorkshops } from './paginated-workshops.type.js';
 
 @Controller('workshops')
 export class WorkshopsController {
@@ -16,12 +18,17 @@ export class WorkshopsController {
     constructor(private readonly workshopsService: WorkshopsService) {}
 
     @Get()
-    findAll(): Promise<WorkshopEntity[]> {
-        return this.workshopsService.findAll();
+    findAll(
+        @Query() query: QueryWorkshopsDto
+    ): Promise<PaginatedWorkshops> {
+
+        return this.workshopsService.findAll(query);
     }
 
     @Get(':id')
-    findOneBy(@Param('id', ParseIntPipe) id: number): Promise<WorkshopEntity> {
+    findOneBy(
+        @Param('id', ParseIntPipe) id: number
+    ): Promise<WorkshopEntity> {
         return this.workshopsService.findOneBy(id);
     }
 

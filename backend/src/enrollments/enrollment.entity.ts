@@ -1,16 +1,5 @@
-import {
-    Column,
-    CreateDateColumn,
-    Entity,
-    Index,
-    JoinColumn,
-    ManyToOne,
-    PrimaryGeneratedColumn,
-    Unique
-} from 'typeorm';
-
+import { Column, CreateDateColumn, Entity, Index, JoinColumn, ManyToOne, PrimaryGeneratedColumn, Unique } from 'typeorm';
 import type { Relation } from 'typeorm';
-
 import { UserEntity } from '../users/user.entity.js';
 import { WorkshopEntity } from '../workshops/workshop.entity.js';
 

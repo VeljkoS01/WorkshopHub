@@ -1,10 +1,4 @@
-import {
-    IsISO8601,
-    IsNotEmpty,
-    IsString,
-    Matches,
-    MaxLength
-} from 'class-validator';
+import { IsISO8601, IsNotEmpty, IsString, Matches, MaxLength } from 'class-validator';
 
 export class CreateSessionDto {
 

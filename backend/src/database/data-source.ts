@@ -1,7 +1,6 @@
 import { config } from 'dotenv';
 import { resolve } from 'node:path';
 import { DataSource } from 'typeorm';
-
 import { WorkshopEntity } from '../workshops/workshop.entity.js';
 import { UserEntity } from '../users/user.entity.js';
 import { CategoryEntity } from '../categories/category.entity.js';

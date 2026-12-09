@@ -1,17 +1,7 @@
-import {
-    Injectable,
-    UnauthorizedException
-} from '@nestjs/common';
-
-import type {
-    CanActivate,
-    ExecutionContext
-} from '@nestjs/common';
-
+import { Injectable, UnauthorizedException} from '@nestjs/common';
+import type { CanActivate, ExecutionContext} from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-
 import { ROLES_KEY } from './decorators/roles.decorator.js';
-
 import type { UserRole } from '../users/user-role.enum.js';
 import type { RegisteredUserDto } from './dto/registered-user.dto.js';
 
@@ -24,8 +14,7 @@ export class RolesGuard implements CanActivate {
 
     canActivate(context: ExecutionContext): boolean {
 
-        const requiredRoles =
-            this.reflector.getAllAndOverride<UserRole[]>(
+        const requiredRoles = this.reflector.getAllAndOverride<UserRole[]>(
                 ROLES_KEY,
                 [
                     context.getHandler(),

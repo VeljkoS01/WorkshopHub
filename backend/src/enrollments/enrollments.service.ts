@@ -1,33 +1,13 @@
-import {
-    BadRequestException,
-    ConflictException,
-    ForbiddenException,
-    Injectable,
-    InternalServerErrorException,
-    NotFoundException,
-    UnauthorizedException
-} from '@nestjs/common';
-
+import { BadRequestException, ConflictException, ForbiddenException, Injectable, InternalServerErrorException, NotFoundException, UnauthorizedException } from '@nestjs/common';
 import { DataSource } from 'typeorm';
-
 import type { EntityManager } from 'typeorm';
-
 import { EnrollmentEntity } from './enrollment.entity.js';
 import { WorkshopEntity } from '../workshops/workshop.entity.js';
 import { UserEntity } from '../users/user.entity.js';
 import { UserRole } from '../users/user-role.enum.js';
-
-import type {
-    RegisteredUserDto
-} from '../auth/dto/registered-user.dto.js';
-
-import {
-    assertCanManageWorkshop
-} from '../workshops/workshop-access.js';
-
-import {
-    isPostgresError
-} from '../database/utils/postgres-error.js';
+import type { RegisteredUserDto } from '../auth/dto/registered-user.dto.js';
+import { assertCanManageWorkshop } from '../workshops/workshop-access.js';
+import { isPostgresError } from '../database/utils/postgres-error.js';
 
 @Injectable()
 export class EnrollmentsService {

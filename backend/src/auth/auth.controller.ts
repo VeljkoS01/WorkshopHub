@@ -15,19 +15,25 @@ export class AuthController {
     ) {}
 
     @Post('register')
-    register(@Body() dto: RegisterDto): Promise<RegisteredUserDto> {
+    register(
+        @Body() dto: RegisterDto
+    ): Promise<RegisteredUserDto> {
         return this.authService.register(dto);
     }
 
     @HttpCode(HttpStatus.OK)
     @Post('login')
-    login(@Body() dto: LoginDto): Promise<LoginResponseDto> {
+    login(
+        @Body() dto: LoginDto
+    ): Promise<LoginResponseDto> {
         return this.authService.login(dto);
     }
 
     @UseGuards(JwtAuthGuard)
     @Get('me')
-    getMe(@CurrentUser() user: RegisteredUserDto): RegisteredUserDto {
+    getMe(
+        @CurrentUser() user: RegisteredUserDto
+    ): RegisteredUserDto {
         return user;
     }
 }

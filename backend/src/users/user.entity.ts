@@ -1,13 +1,5 @@
-import {
-    Column,
-    CreateDateColumn,
-    Entity,
-    PrimaryGeneratedColumn,
-    OneToMany
-} from 'typeorm';
-
+import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn, OneToMany } from 'typeorm';
 import type { Relation } from 'typeorm';
-
 import { UserRole } from './user-role.enum.js';
 import { WorkshopEntity } from '../workshops/workshop.entity.js';
 import { EnrollmentEntity } from '../enrollments/enrollment.entity.js';
@@ -27,12 +19,7 @@ export class UserEntity {
     @Column({ type: 'varchar', length: 255, select: false })
     passwordHash!: string;
 
-    @Column({
-        type: 'enum',
-        enum: UserRole,
-        enumName: 'user_role',
-        default: UserRole.STUDENT
-    })
+    @Column({ type: 'enum', enum: UserRole, enumName: 'user_role', default: UserRole.STUDENT})
     role!: UserRole;
 
     @CreateDateColumn({ type: 'timestamptz' })
