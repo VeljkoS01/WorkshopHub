@@ -11,6 +11,7 @@ import { DataSource } from 'typeorm';
 import { assertCanManageWorkshop } from './workshop-access.js';
 import type { QueryWorkshopsDto, WorkshopSortField } from './dto/query-workshops.dto.js';
 import type { PaginatedWorkshops } from './paginated-workshops.type.js';
+import { isPostgresError } from '../database/utils/postgres-error.js';
 
 @Injectable()
 export class WorkshopsService {
@@ -152,7 +153,28 @@ export class WorkshopsService {
             organizerId: user.id
         });
 
-        return this.workshopsRepository.save(workshop);
+        try {
+
+            return await this.workshopsRepository.save(
+                workshop
+            );
+
+        } catch (error) {
+
+            if (
+                isPostgresError(
+                    error,
+                    '23503',
+                    'FK_workshops_category'
+                )
+            ) {
+                throw new NotFoundException(
+                    `Category with id ${dto.categoryId} not found`
+                );
+            }
+
+            throw error;
+        }
     }
 
     async update(
@@ -161,61 +183,86 @@ export class WorkshopsService {
         user: RegisteredUserDto
     ): Promise<WorkshopEntity> {
 
-        return this.dataSource.transaction(
-            'READ COMMITTED',
-            async manager => {
+        try {
 
-                const workshop = await manager.findOne(
-                    WorkshopEntity,
-                    {
-                        where: { id },
-                        lock: { mode: 'pessimistic_write' }
-                    }
-                );
+            return await this.dataSource.transaction(
+                'READ COMMITTED',
+                async manager => {
 
-                if (!workshop) {
-                    throw new NotFoundException(
-                        `Workshop with id ${id} not found`
-                    );
-                }
-
-                assertCanManageWorkshop(workshop, user);
-
-                if (
-                    dto.capacity !== undefined &&
-                    dto.capacity < workshop.enrolled
-                ) {
-                    throw new BadRequestException(
-                        'Capacity cannot be lower than the number of enrolled participants'
-                    );
-                }
-
-                if (dto.categoryId !== undefined) {
-
-                    const category = await manager.findOneBy(
-                        CategoryEntity,
-                        { id: dto.categoryId }
+                    const workshop = await manager.findOne(
+                        WorkshopEntity,
+                        {
+                            where: { id },
+                            lock: { mode: 'pessimistic_write' }
+                        }
                     );
 
-                    if (!category) {
+                    if (!workshop) {
                         throw new NotFoundException(
-                            `Category with id ${dto.categoryId} not found`
+                            `Workshop with id ${id} not found`
                         );
                     }
-                }
 
-                Object.assign(workshop, dto);
+                    assertCanManageWorkshop(workshop, user);
 
-                await manager.save(WorkshopEntity, workshop);
-
-                return manager.findOneOrFail(WorkshopEntity, {
-                    where: { id },
-                    relations: {
-                        category: true
+                    if (
+                        dto.capacity !== undefined &&
+                        dto.capacity < workshop.enrolled
+                    ) {
+                        throw new BadRequestException(
+                            'Capacity cannot be lower than the number of enrolled participants'
+                        );
                     }
-                });
+
+                    if (dto.categoryId !== undefined) {
+
+                        const category = await manager.findOneBy(
+                            CategoryEntity,
+                            { id: dto.categoryId }
+                        );
+
+                        if (!category) {
+                            throw new NotFoundException(
+                                `Category with id ${dto.categoryId} not found`
+                            );
+                        }
+                    }
+
+                    Object.assign(workshop, dto);
+
+                    await manager.save(
+                        WorkshopEntity,
+                        workshop
+                    );
+
+                    return manager.findOneOrFail(
+                        WorkshopEntity,
+                        {
+                            where: { id },
+                            relations: {
+                                category: true
+                            }
+                        }
+                    );
+                }
+            );
+
+        } catch (error) {
+
+            if (
+                isPostgresError(
+                    error,
+                    '23503',
+                    'FK_workshops_category'
+                )
+            ) {
+                throw new NotFoundException(
+                    'Category not found'
+                );
             }
-        );
+
+            throw error;
+        }
     }
 
     async remove(

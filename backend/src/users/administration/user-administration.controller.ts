@@ -8,6 +8,7 @@ import { UserRole } from '../user-role.enum.js';
 import { UpdateUserRoleDto } from './dto/update-user-role.dto.js';
 import { UpdateUserStatusDto } from './dto/update-user-status.dto.js';
 import type { RegisteredUserDto } from '../../auth/dto/registered-user.dto.js';
+import { PositiveIdPipe } from '../../common/pipes/positive-id.pipe.js';
 
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Roles(UserRole.ADMIN)
@@ -25,7 +26,7 @@ export class UserAdministrationController {
 
     @Get(':id')
     findOne(
-        @Param('id', ParseIntPipe) id: number
+        @Param('id', ParseIntPipe, PositiveIdPipe) id: number
     ): Promise<RegisteredUserDto> {
 
         return this.userAdministrationService.findOne(id);
@@ -33,7 +34,7 @@ export class UserAdministrationController {
 
     @Patch(':id/role')
     updateRole(
-        @Param('id', ParseIntPipe) id: number,
+        @Param('id', ParseIntPipe, PositiveIdPipe) id: number,
         @Body() dto: UpdateUserRoleDto,
         @CurrentUser() user: RegisteredUserDto
     ): Promise<RegisteredUserDto> {
@@ -47,7 +48,7 @@ export class UserAdministrationController {
 
     @Patch(':id/status')
     updateStatus(
-        @Param('id', ParseIntPipe) id: number,
+        @Param('id', ParseIntPipe, PositiveIdPipe) id: number,
         @Body() dto: UpdateUserStatusDto,
         @CurrentUser() user: RegisteredUserDto
     ): Promise<RegisteredUserDto> {

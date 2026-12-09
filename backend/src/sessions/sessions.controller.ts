@@ -9,7 +9,7 @@ import { JwtAuthGuard } from '../auth/jwt-auth.guard.js';
 import type { RegisteredUserDto } from '../auth/dto/registered-user.dto.js';
 import { CurrentUser } from '../auth/decorators/current-user.decorator.js';
 import { UpdateSessionDto } from './dto/update-session.dto.js';
-
+import { PositiveIdPipe } from '../common/pipes/positive-id.pipe.js';
 @Controller('workshops/:workshopId/sessions')
 export class SessionsController {
 
@@ -19,15 +19,15 @@ export class SessionsController {
 
     @Get()
     findAll(
-        @Param('workshopId', ParseIntPipe) workshopId: number
+        @Param('workshopId', ParseIntPipe, PositiveIdPipe) workshopId: number
     ): Promise<SessionEntity[]> {
         return this.sessionsService.findAll(workshopId);
     }
 
     @Get(':id')
     findOneBy(
-        @Param('workshopId', ParseIntPipe) workshopId: number,
-        @Param('id', ParseIntPipe) id: number
+        @Param('workshopId', ParseIntPipe, PositiveIdPipe) workshopId: number,
+        @Param('id', ParseIntPipe, PositiveIdPipe) id: number
     ): Promise<SessionEntity> {
         return this.sessionsService.findOne(workshopId, id);
     }
@@ -37,7 +37,7 @@ export class SessionsController {
     @Roles(UserRole.ORGANIZER, UserRole.ADMIN)
     @Post()
     create(
-        @Param('workshopId', ParseIntPipe) workshopId: number, 
+        @Param('workshopId', ParseIntPipe, PositiveIdPipe) workshopId: number,
         @Body() dto: CreateSessionDto,
         @CurrentUser() user: RegisteredUserDto
     ): Promise<SessionEntity> {
@@ -48,8 +48,8 @@ export class SessionsController {
     @Roles(UserRole.ORGANIZER, UserRole.ADMIN)
     @Patch(':id')
     update(
-        @Param('workshopId', ParseIntPipe) workshopId: number,
-        @Param('id', ParseIntPipe) id: number,
+        @Param('workshopId', ParseIntPipe, PositiveIdPipe) workshopId: number,
+        @Param('id', ParseIntPipe, PositiveIdPipe) id: number,
         @Body() dto: UpdateSessionDto,
         @CurrentUser() user: RegisteredUserDto
     ): Promise<SessionEntity> {
@@ -67,8 +67,8 @@ export class SessionsController {
     @Delete(':id')
     @HttpCode(HttpStatus.NO_CONTENT)
     remove(
-        @Param('workshopId', ParseIntPipe) workshopId: number,
-        @Param('id', ParseIntPipe) id: number,
+        @Param('workshopId', ParseIntPipe, PositiveIdPipe) workshopId: number,
+        @Param('id', ParseIntPipe, PositiveIdPipe) id: number,
         @CurrentUser() user: RegisteredUserDto
     ): Promise<void> {
         return this.sessionsService.remove(workshopId, id, user);

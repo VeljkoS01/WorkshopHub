@@ -7,6 +7,7 @@ import { JwtAuthGuard } from '../auth/jwt-auth.guard.js';
 import { RolesGuard } from '../auth/roles.guard.js';
 import { Roles } from '../auth/decorators/roles.decorator.js';
 import { UserRole } from '../users/user-role.enum.js';
+import { PositiveIdPipe } from '../common/pipes/positive-id.pipe.js';
 
 @Controller('categories')
 export class CategoriesController {
@@ -23,7 +24,7 @@ export class CategoriesController {
 
     @Get(':id')
     findOne(
-        @Param('id', ParseIntPipe) id: number
+        @Param('id', ParseIntPipe, PositiveIdPipe) id: number
     ): Promise<CategoryEntity> {
 
         return this.categoriesService.findOneBy(id);
@@ -43,7 +44,7 @@ export class CategoriesController {
     @Roles(UserRole.ADMIN)
     @Patch(':id')
     update(
-        @Param('id', ParseIntPipe) id: number,
+        @Param('id', ParseIntPipe, PositiveIdPipe) id: number,
         @Body() dto: UpdateCategoryDto
     ): Promise<CategoryEntity> {
 
@@ -55,7 +56,7 @@ export class CategoriesController {
     @Delete(':id')
     @HttpCode(HttpStatus.NO_CONTENT)
     remove(
-        @Param('id', ParseIntPipe) id: number
+        @Param('id', ParseIntPipe, PositiveIdPipe) id: number
     ): Promise<void> {
 
         return this.categoriesService.remove(id);

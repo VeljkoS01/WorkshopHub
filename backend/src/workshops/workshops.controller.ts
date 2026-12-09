@@ -11,6 +11,7 @@ import { UserRole } from '../users/user-role.enum.js';
 import { CurrentUser } from '../auth/decorators/current-user.decorator.js';
 import { QueryWorkshopsDto } from './dto/query-workshops.dto.js';
 import type { PaginatedWorkshops } from './paginated-workshops.type.js';
+import { PositiveIdPipe } from '../common/pipes/positive-id.pipe.js';
 
 @Controller('workshops')
 export class WorkshopsController {
@@ -27,7 +28,7 @@ export class WorkshopsController {
 
     @Get(':id')
     findOneBy(
-        @Param('id', ParseIntPipe) id: number
+        @Param('id', ParseIntPipe, PositiveIdPipe) id: number
     ): Promise<WorkshopEntity> {
         return this.workshopsService.findOneBy(id);
     }
@@ -48,7 +49,7 @@ export class WorkshopsController {
     @Roles(UserRole.ORGANIZER, UserRole.ADMIN)
     @Patch(':id')
     update(
-        @Param('id', ParseIntPipe) id: number,
+        @Param('id', ParseIntPipe, PositiveIdPipe) id: number,
         @Body() dto: UpdateWorkshopDto,
         @CurrentUser() user: RegisteredUserDto
     ): Promise<WorkshopEntity> {
@@ -61,7 +62,7 @@ export class WorkshopsController {
     @Delete(':id')
     @HttpCode(204)
     remove(
-        @Param('id', ParseIntPipe) id: number,
+        @Param('id', ParseIntPipe, PositiveIdPipe) id: number,
         @CurrentUser() user: RegisteredUserDto
     ): Promise<void> {
 

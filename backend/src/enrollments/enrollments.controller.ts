@@ -6,6 +6,7 @@ import { Roles } from '../auth/decorators/roles.decorator.js';
 import { CurrentUser } from '../auth/decorators/current-user.decorator.js';
 import { UserRole } from '../users/user-role.enum.js';
 import type { RegisteredUserDto } from '../auth/dto/registered-user.dto.js';
+import { PositiveIdPipe } from '../common/pipes/positive-id.pipe.js';
 
 @UseGuards(JwtAuthGuard)
 @Controller('workshops/:workshopId/enrollments')
@@ -19,7 +20,7 @@ export class EnrollmentsController {
     @Roles(UserRole.STUDENT)
     @Post()
     join(
-        @Param('workshopId', ParseIntPipe)
+        @Param('workshopId', ParseIntPipe, PositiveIdPipe)
         workshopId: number,
 
         @CurrentUser()
@@ -35,7 +36,7 @@ export class EnrollmentsController {
     @Delete('me')
     @HttpCode(HttpStatus.NO_CONTENT)
     leave(
-        @Param('workshopId', ParseIntPipe)
+        @Param('workshopId', ParseIntPipe, PositiveIdPipe)
         workshopId: number,
 
         @CurrentUser()
@@ -52,7 +53,7 @@ export class EnrollmentsController {
     @Roles(UserRole.ORGANIZER, UserRole.ADMIN)
     @Get()
     findAll(
-        @Param('workshopId', ParseIntPipe)
+        @Param('workshopId', ParseIntPipe, PositiveIdPipe)
         workshopId: number,
 
         @CurrentUser()
