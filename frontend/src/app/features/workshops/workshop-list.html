@@ -1,0 +1,26 @@
+<h2>Available workshops</h2>
+
+@if (state$ | async; as state) {
+    @if (state.loading) {
+        <p>Loading workshops...</p>
+    } @else if (state.error) {
+        <p>{{ state.error }}</p>
+    } @else {
+        @if (state.result; as result) {
+            <p>Total workshops: {{ result.meta.total }}</p>
+
+            @for (workshop of result.data; track workshop.id) {
+                <article>
+                    <h3>{{ workshop.title }}</h3>
+                    <p>{{ workshop.description }}</p>
+                    <p>Category: {{ workshop.category.name }}</p>
+                    <p>Participants: {{ workshop.enrolled }}/{{ workshop.capacity }}</p>
+                    <p>Available places: {{ workshop.capacity - workshop.enrolled }}</p>
+                    <hr>
+                </article>
+            } @empty {
+                <p>No workshops found.</p>
+            }
+        }
+    }
+}
