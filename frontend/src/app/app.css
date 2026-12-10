@@ -1,6 +1,7 @@
 .header {
-    background-color: #172337;
-    color: white;
+    background-color: var(--color-header);
+    color: var(--color-text);
+    border-bottom: 2px solid var(--color-primary);
 }
 
 .header-content {
@@ -20,6 +21,10 @@
     font-weight: 700;
 }
 
+.brand span {
+    color: var(--color-success);
+}
+
 .navigation {
     display: flex;
     align-items: center;
@@ -30,12 +35,12 @@
 .navigation a {
     padding: 8px 14px;
     border-radius: 6px;
-    color: #cbd5e1;
+    color: var(--color-text-muted);
 }
 
 .navigation a:hover,
 .navigation a.active {
-    background-color: #34445c;
+    background-color: var(--color-primary);
     color: white;
 }
 
