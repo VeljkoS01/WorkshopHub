@@ -1,7 +1,15 @@
-<header>
-    <h1>WorkshopHub</h1>
+<header class="header">
+    <div class="header-content">
+        <a routerLink="/workshops" class="brand">WorkshopHub</a>
+
+        <nav class="navigation" aria-label="Main navigation">
+            <a routerLink="/workshops" routerLinkActive="active" ariaCurrentWhenActive="page">
+                Workshops
+            </a>
+        </nav>
+    </div>
 </header>
 
-<main>
+<main class="main-content">
     <router-outlet></router-outlet>
 </main>

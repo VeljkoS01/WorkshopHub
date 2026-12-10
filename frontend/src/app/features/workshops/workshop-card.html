@@ -1,0 +1,30 @@
+@let item = workshop();
+
+<article class="workshop-card">
+    <span class="category">{{ item.category.name }}</span>
+
+    <h2>{{ item.title }}</h2>
+
+    <p class="description">{{ item.description }}</p>
+
+    <div class="capacity">
+        <div class="capacity-label">
+            <span>Participants</span>
+            <strong>{{ item.enrolled }} / {{ item.capacity }}</strong>
+        </div>
+
+        <progress
+            [value]="item.enrolled"
+            [max]="item.capacity"
+            [attr.aria-label]="'Enrollment for ' + item.title">
+        </progress>
+
+        @if (item.enrolled < item.capacity) {
+            <span class="availability">
+                {{ item.capacity - item.enrolled }} places available
+            </span>
+        } @else {
+            <span class="availability full">Workshop is full</span>
+        }
+    </div>
+</article>
