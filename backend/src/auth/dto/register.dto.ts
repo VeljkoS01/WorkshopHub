@@ -21,7 +21,7 @@ export class RegisterDto {
     email!: string;
 
     @IsString()
-    @MinLength(15)
+    @MinLength(8)
     @MaxLength(72)
     password!: string;
 }

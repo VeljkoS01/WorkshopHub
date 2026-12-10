@@ -44,6 +44,25 @@
     color: white;
 }
 
+.user-name {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.user-name small {
+    padding: 4px 10px;
+    background-color: var(--color-primary-light);
+    color: var(--color-accent);
+    border-radius: 20px;
+    font-size: 12px;
+    text-transform: capitalize;
+}
+
 .main-content {
     max-width: 1120px;
     margin: 0 auto;

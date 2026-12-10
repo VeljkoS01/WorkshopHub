@@ -1,0 +1,49 @@
+<section class="auth-page">
+    <div class="auth-card">
+        <h1>Login</h1>
+        <p class="subtitle">Welcome back to WorkshopHub.</p>
+
+        <form [formGroup]="form" (ngSubmit)="submit()">
+            <div class="form-field">
+                <label for="email">Email</label>
+                <input id="email" type="email" formControlName="email"
+                    placeholder="Your email" autocomplete="email" maxlength="254">
+
+                @if (form.controls.email.touched && form.controls.email.invalid) {
+                    <small class="field-error">Enter a valid email address.</small>
+                }
+            </div>
+
+            <div class="form-field">
+                <label for="password">Password</label>
+                <div class="password-wrapper">
+                    <input id="password" [type]="showPassword() ? 'text' : 'password'"
+                        formControlName="password" placeholder="Your password"
+                        autocomplete="current-password" maxlength="72">
+
+                    <button type="button" class="password-toggle"
+                        (click)="showPassword.set(!showPassword())">
+                        {{ showPassword() ? 'Hide' : 'Show' }}
+                    </button>
+                </div>
+
+                @if (form.controls.password.touched && form.controls.password.invalid) {
+                    <small class="field-error">Enter your password.</small>
+                }
+            </div>
+
+            @if (error()) {
+                <p class="form-error" role="alert">{{ error() }}</p>
+            }
+
+            <button type="submit" [disabled]="pending()">
+                {{ pending() ? 'Logging in...' : 'Login' }}
+            </button>
+        </form>
+
+        <p class="auth-footer">
+            Don't have an account?
+            <a routerLink="/register">Register</a>
+        </p>
+    </div>
+</section>
