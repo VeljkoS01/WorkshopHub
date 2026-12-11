@@ -1,28 +1,22 @@
-<section>
-    <div class="page-heading">
-        <h1>Explore workshops</h1>
-        <p>Discover new skills and learn together.</p>
-    </div>
-
-    @if (state$ | async; as state) {
-        @if (state.loading) {
-            <p class="message" role="status">Loading workshops...</p>
-        } @else if (state.error) {
-            <p class="message error" role="alert">{{ state.error }}</p>
-        } @else {
-            @if (state.result; as result) {
-                <p class="result-count">
-                    {{ result.meta.total }} workshops found
-                </p>
-
-                <div class="workshop-grid">
-                    @for (workshop of result.data; track workshop.id) {
-                        <app-workshop-card [workshop]="workshop"></app-workshop-card>
-                    } @empty {
-                        <p class="message">No workshops found.</p>
-                    }
-                </div>
-            }
-        }
-    }
+<section class="page-heading">
+    <h1>Explore workshops</h1>
+    <p>Discover new skills and learn together.</p>
 </section>
+
+@if (state$ | async; as state) {
+    @if (state.loading) {
+        <p class="message" role="status">Loading workshops...</p>
+    } @else if (state.error) {
+        <p class="message error" role="alert">{{ state.error }}</p>
+    } @else {
+        <p class="result-count">{{ state.total }} workshops found</p>
+
+        <div class="workshop-grid">
+            @for (workshop of state.workshops; track workshop.id) {
+                <app-workshop-card [workshop]="workshop"></app-workshop-card>
+            } @empty {
+                <p class="message">No workshops found.</p>
+            }
+        </div>
+    }
+}

@@ -1,21 +1,12 @@
-import { Component, inject } from '@angular/core';
+import { Component, DestroyRef, inject } from '@angular/core';
+import type { OnInit } from '@angular/core';
 import { AsyncPipe } from '@angular/common';
-import { catchError, map, of, startWith } from 'rxjs';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Store } from '@ngrx/store';
 import { WorkshopsApiService } from './workshops-api.service';
 import { WorkshopCard } from './workshop-card';
-import type { PaginatedWorkshops } from './workshop.model';
-
-interface WorkshopListState {
-    loading: boolean;
-    result: PaginatedWorkshops | null;
-    error: string | null;
-}
-
-const initialState: WorkshopListState = {
-    loading: true,
-    result: null,
-    error: null
-};
+import { loadWorkshops, loadWorkshopsSuccess, loadWorkshopsFailure } from './store/workshops.actions';
+import { selectWorkshopListViewModel } from './store/workshops.selectors';
 
 @Component({
     selector: 'app-workshop-list',
@@ -23,20 +14,27 @@ const initialState: WorkshopListState = {
     templateUrl: './workshop-list.html',
     styleUrl: './workshop-list.css'
 })
-export class WorkshopList {
+export class WorkshopList implements OnInit {
+    private readonly store = inject(Store);
     private readonly workshopsApi = inject(WorkshopsApiService);
+    private readonly destroyRef = inject(DestroyRef);
 
-    readonly state$ = this.workshopsApi.findAll().pipe(
-        map((result): WorkshopListState => ({
-            loading: false,
-            result,
-            error: null
-        })),
-        catchError(() => of<WorkshopListState>({
-            loading: false,
-            result: null,
-            error: 'Failed to load workshops.'
-        })),
-        startWith(initialState)
-    );
+    readonly state$ = this.store.select(selectWorkshopListViewModel);
+
+    ngOnInit(): void {
+        this.store.dispatch(loadWorkshops());
+
+        this.workshopsApi.findAll().pipe(
+            takeUntilDestroyed(this.destroyRef)
+        ).subscribe({
+            next: result => {
+                this.store.dispatch(loadWorkshopsSuccess({ result }));
+            },
+            error: () => {
+                this.store.dispatch(loadWorkshopsFailure({
+                    error: 'Failed to load workshops.'
+                }));
+            }
+        });
+    }
 }
