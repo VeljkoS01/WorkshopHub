@@ -8,10 +8,30 @@
             </a>
 
             @if (auth.user(); as user) {
+                <a routerLink="/account" routerLinkActive="active" ariaCurrentWhenActive="page">
+                    My account
+                </a>
+
+                @if (user.role === 'organizer' || user.role === 'admin') {
+                    <a routerLink="/organizer" routerLinkActive="active" ariaCurrentWhenActive="page">
+                        Organizer
+                    </a>
+                }
+
+                @if (user.role === 'admin') {
+                    <a routerLink="/admin" routerLinkActive="active" ariaCurrentWhenActive="page">
+                        Admin
+                    </a>
+                }
+
                 <span class="user-name">
                     {{ user.name }}
                     <small>{{ user.role }}</small>
                 </span>
+
+                <button type="button" class="logout-button" (click)="logout()">
+                    Logout
+                </button>
             } @else {
                 <a routerLink="/login" routerLinkActive="active" ariaCurrentWhenActive="page">
                     Login

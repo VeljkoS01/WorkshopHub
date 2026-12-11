@@ -24,7 +24,8 @@ export class Login {
 
     readonly form = this.fb.group({
         email: ['', [Validators.required, Validators.email, Validators.maxLength(254)]],
-        password: ['', [Validators.required, Validators.maxLength(72)]]
+        password: ['', [Validators.required, Validators.maxLength(72)]],
+        rememberMe: [false]
     });
 
     submit(): void {
@@ -40,12 +41,12 @@ export class Login {
         this.error.set(null);
         this.pending.set(true);
 
-        const { email, password } = this.form.getRawValue();
+        const { email, password, rememberMe } = this.form.getRawValue();
 
         this.auth.login({
             email: email.trim().toLowerCase(),
             password
-        }).pipe(
+        }, rememberMe).pipe(
             takeUntilDestroyed(this.destroyRef),
             finalize(() => this.pending.set(false))
         ).subscribe({

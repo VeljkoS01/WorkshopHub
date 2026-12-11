@@ -31,6 +31,10 @@
                     <small class="field-error">Enter your password.</small>
                 }
             </div>
+            <label class="remember-me">
+                <input type="checkbox" formControlName="rememberMe">
+                <span>Remember me</span>
+            </label>
 
             @if (error()) {
                 <p class="form-error" role="alert">{{ error() }}</p>

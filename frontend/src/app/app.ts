@@ -1,5 +1,5 @@
 import { Component, inject } from '@angular/core';
-import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from './core/auth/auth.service';
 
 @Component({
@@ -9,5 +9,11 @@ import { AuthService } from './core/auth/auth.service';
     styleUrl: './app.css'
 })
 export class App {
+    private readonly router = inject(Router);
     readonly auth = inject(AuthService);
+
+    logout(): void {
+        this.auth.logout();
+        void this.router.navigateByUrl('/workshops');
+    }
 }

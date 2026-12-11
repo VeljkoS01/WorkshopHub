@@ -1,7 +1,10 @@
-import { Routes } from '@angular/router';
+import type { Routes } from '@angular/router';
 import { WorkshopList } from './features/workshops/workshop-list';
 import { Login } from './features/auth/login';
 import { Register } from './features/auth/register';
+import { Account } from './features/auth/account';
+import { DashboardPlaceholder } from './features/dashboard/dashboard-placeholder';
+import { authGuard, guestGuard, roleGuard } from './core/auth/auth.guards';
 
 export const routes: Routes = [
     {
@@ -15,11 +18,30 @@ export const routes: Routes = [
     },
     {
         path: 'login',
-        component: Login
+        component: Login,
+        canActivate: [guestGuard]
     },
     {
         path: 'register',
-        component: Register
+        component: Register,
+        canActivate: [guestGuard]
+    },
+    {
+        path: 'account',
+        component: Account,
+        canActivate: [authGuard]
+    },
+    {
+        path: 'organizer',
+        component: DashboardPlaceholder,
+        canActivate: [roleGuard('organizer', 'admin')],
+        data: { title: 'Organizer dashboard' }
+    },
+    {
+        path: 'admin',
+        component: DashboardPlaceholder,
+        canActivate: [roleGuard('admin')],
+        data: { title: 'Admin dashboard' }
     },
     {
         path: '**',
