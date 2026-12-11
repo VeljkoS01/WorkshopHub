@@ -21,14 +21,24 @@ export const selectWorkshopsError = createSelector(
     state => state.error
 );
 
+export const selectWorkshopsQuery = createSelector(
+    selectWorkshopsState,
+    state => state.query
+);
+
 export const selectWorkshopListViewModel = createSelector(
     selectWorkshopsLoading,
     selectWorkshopsResult,
     selectWorkshopsError,
-    (loading, result, error) => ({
+    selectWorkshopsQuery,
+    (loading, result, error, query) => ({
         loading,
         workshops: result?.data ?? [],
         total: result?.meta.total ?? 0,
-        error
+        page: result?.meta.page ?? query.page ?? 1,
+        limit: result?.meta.limit ?? query.limit ?? 10,
+        totalPages: result?.meta.totalPages ?? 0,
+        error,
+        query
     })
 );

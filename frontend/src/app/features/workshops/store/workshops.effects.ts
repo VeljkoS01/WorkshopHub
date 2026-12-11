@@ -12,8 +12,8 @@ export class WorkshopsEffects {
     readonly loadWorkshops$ = createEffect(() =>
         this.actions$.pipe(
             ofType(loadWorkshops),
-            switchMap(() =>
-                this.workshopsApi.findAll().pipe(
+            switchMap(({ query }) =>
+                this.workshopsApi.findAll(query).pipe(
                     map(result => loadWorkshopsSuccess({ result })),
                     catchError(() => of(loadWorkshopsFailure({
                         error: 'Failed to load workshops.'

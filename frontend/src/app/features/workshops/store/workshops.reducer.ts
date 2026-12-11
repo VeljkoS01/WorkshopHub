@@ -1,5 +1,5 @@
 import { createReducer, on } from '@ngrx/store';
-import type { PaginatedWorkshops } from '../workshop.model';
+import type { PaginatedWorkshops, WorkshopQuery } from '../workshop.model';
 import { loadWorkshops, loadWorkshopsSuccess, loadWorkshopsFailure } from './workshops.actions';
 
 export const workshopsFeatureKey = 'workshops';
@@ -8,21 +8,29 @@ export interface WorkshopsState {
     loading: boolean;
     result: PaginatedWorkshops | null;
     error: string | null;
+    query: WorkshopQuery;
 }
 
 export const initialState: WorkshopsState = {
     loading: false,
     result: null,
-    error: null
+    error: null,
+    query: {
+        page: 1,
+        limit: 10,
+        sortBy: 'title',
+        sortOrder: 'ASC'
+    }
 };
 
 export const workshopsReducer = createReducer(
     initialState,
-    on(loadWorkshops, state => ({
+    on(loadWorkshops, (state, { query }) => ({
         ...state,
         loading: true,
         result: null,
-        error: null
+        error: null,
+        query
     })),
     on(loadWorkshopsSuccess, (state, { result }) => ({
         ...state,

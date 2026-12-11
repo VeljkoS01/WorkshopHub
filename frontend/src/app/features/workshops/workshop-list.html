@@ -3,11 +3,88 @@
     <p>Discover new skills and learn together.</p>
 </section>
 
+<section class="filters-panel" [formGroup]="filters" aria-label="Workshop filters">
+    <div class="filter-field">
+        <label for="search">Search</label>
+        <input id="search" type="search" formControlName="search"
+            placeholder="Search workshops..." maxlength="100">
+    </div>
+
+    <div class="filters-grid">
+        <div class="filter-field">
+            <label for="category">Category</label>
+
+            @if (categories$ | async; as state) {
+                <select id="category" formControlName="categoryId">
+                    <option [ngValue]="0">All categories</option>
+
+                    @for (category of state.categories; track category.id) {
+                        <option [ngValue]="category.id">{{ category.name }}</option>
+                    }
+                </select>
+
+                @if (state.loading) {
+                    <small class="filter-hint">Loading categories...</small>
+                } @else if (state.error) {
+                    <small class="filter-error" role="alert">{{ state.error }}</small>
+                }
+            }
+        </div>
+
+        <div class="filter-field">
+            <label for="sortBy">Sort by</label>
+            <select id="sortBy" formControlName="sortBy">
+                <option value="title">Title</option>
+                <option value="capacity">Capacity</option>
+                <option value="enrolled">Participants</option>
+            </select>
+        </div>
+
+        <div class="filter-field">
+            <label for="sortOrder">Order</label>
+            <select id="sortOrder" formControlName="sortOrder">
+                <option value="ASC">Ascending</option>
+                <option value="DESC">Descending</option>
+            </select>
+        </div>
+
+        <div class="filter-field">
+            <label for="limit">Per page</label>
+            <select id="limit" formControlName="limit">
+                <option [ngValue]="1">1</option>
+                <option [ngValue]="2">2</option>
+                <option [ngValue]="5">5</option>
+                <option [ngValue]="10">10</option>
+                <option [ngValue]="20">20</option>
+                <option [ngValue]="50">50</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="filters-footer">
+        <label class="available-filter">
+            <input type="checkbox" formControlName="availableOnly">
+            <span>Only available workshops</span>
+        </label>
+
+        <button type="button" class="secondary-button" (click)="resetFilters()">
+            Reset filters
+        </button>
+    </div>
+</section>
+
 @if (state$ | async; as state) {
     @if (state.loading) {
         <p class="message" role="status">Loading workshops...</p>
     } @else if (state.error) {
-        <p class="message error" role="alert">{{ state.error }}</p>
+        <div class="message error" role="alert">
+            <p>{{ state.error }}</p>
+            <button type="button" class="secondary-button"
+                [disabled]="filtersChanged(state.query)"
+                (click)="retry(state.query)">
+                Retry
+            </button>
+        </div>
     } @else {
         <p class="result-count">{{ state.total }} workshops found</p>
 
@@ -18,5 +95,25 @@
                 <p class="message">No workshops found.</p>
             }
         </div>
+
+        @if (state.totalPages > 0) {
+            <nav class="pagination" aria-label="Workshop pagination">
+                <button type="button" class="secondary-button"
+                    [disabled]="state.page <= 1 || filtersChanged(state.query)"
+                    (click)="goToPage(state.page - 1, state.query, state.totalPages)">
+                    Previous
+                </button>
+
+                <span class="page-info">
+                    Page {{ state.page }} of {{ state.totalPages }}
+                </span>
+
+                <button type="button" class="secondary-button"
+                    [disabled]="state.page >= state.totalPages || state.page >= 100000 || filtersChanged(state.query)"
+                    (click)="goToPage(state.page + 1, state.query, state.totalPages)">
+                    Next
+                </button>
+            </nav>
+        }
     }
 }
