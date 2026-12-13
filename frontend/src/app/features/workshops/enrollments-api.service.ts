@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import type { Observable } from 'rxjs';
 import { API_URL } from '../../core/api.config';
-import type { Enrollment, MyEnrollment } from './workshop.model';
+import type { Enrollment, MyEnrollment, WorkshopParticipant } from './workshop.model';
 
 @Injectable({
     providedIn: 'root'
@@ -20,5 +20,9 @@ export class EnrollmentsApiService {
 
     cancel(workshopId: number): Observable<void> {
         return this.http.delete<void>(`${API_URL}/workshops/${workshopId}/enrollments/me`);
+    }
+
+    findParticipants(workshopId: number): Observable<WorkshopParticipant[]> {
+        return this.http.get<WorkshopParticipant[]>(`${API_URL}/workshops/${workshopId}/enrollments`);
     }
 }

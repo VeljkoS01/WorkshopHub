@@ -6,6 +6,7 @@ import { Account } from './features/auth/account';
 import { DashboardPlaceholder } from './features/dashboard/dashboard-placeholder';
 import { authGuard, guestGuard, roleGuard } from './core/auth/auth.guards';
 import { WorkshopDetails } from './features/workshops/workshop-details';
+import { OrganizerDashboard } from './features/organizer/organizer-dashboard';
 
 export const routes: Routes = [
     {
@@ -38,9 +39,8 @@ export const routes: Routes = [
     },
     {
         path: 'organizer',
-        component: DashboardPlaceholder,
-        canActivate: [roleGuard('organizer', 'admin')],
-        data: { title: 'Organizer dashboard' }
+        component: OrganizerDashboard,
+        canActivate: [roleGuard('organizer', 'admin')]
     },
     {
         path: 'admin',

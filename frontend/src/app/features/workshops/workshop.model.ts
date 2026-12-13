@@ -58,3 +58,24 @@ export interface MyEnrollment {
     createdAt: string;
     workshop: Pick<Workshop, 'id' | 'title' | 'capacity' | 'enrolled' | 'description' | 'categoryId'>;
 }
+
+export interface WorkshopInput {
+    title: string;
+    categoryId: number;
+    capacity: number;
+    description: string;
+}
+
+export interface SessionInput {
+    title: string;
+    startsAt: string;
+    endsAt: string;
+}
+
+export interface WorkshopParticipant {
+    id: number;
+    workshopId: number;
+    studentId: number;
+    studentName: string;
+    createdAt: string;
+}

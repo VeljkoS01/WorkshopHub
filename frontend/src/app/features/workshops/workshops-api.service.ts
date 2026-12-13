@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import type { Observable } from 'rxjs';
 import { API_URL } from '../../core/api.config';
-import type { Workshop, WorkshopQuery, PaginatedWorkshops } from './workshop.model';
+import type { Workshop, WorkshopQuery, PaginatedWorkshops, WorkshopInput } from './workshop.model';
 
 @Injectable({
     providedIn: 'root'
@@ -25,5 +25,17 @@ export class WorkshopsApiService {
 
     findOne(id: number): Observable<Workshop> {
         return this.http.get<Workshop>(`${this.url}/${id}`);
+    }
+
+    create(request: WorkshopInput): Observable<Workshop> {
+        return this.http.post<Workshop>(`${API_URL}/workshops`, request);
+    }
+
+    update(id: number, request: Partial<WorkshopInput>): Observable<Workshop> {
+        return this.http.patch<Workshop>(`${API_URL}/workshops/${id}`, request);
+    }
+
+    remove(id: number): Observable<void> {
+        return this.http.delete<void>(`${API_URL}/workshops/${id}`);
     }
 }
