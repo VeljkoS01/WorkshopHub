@@ -36,3 +36,25 @@ export interface WorkshopQuery {
     page?: number;
     limit?: number;
 }
+
+export interface WorkshopSession {
+    id: number;
+    title: string;
+    workshopId: number;
+    startsAt: string;
+    endsAt: string;
+}
+
+export interface Enrollment {
+    id: number;
+    studentId: number;
+    workshopId: number;
+    createdAt: string;
+}
+
+export interface MyEnrollment {
+    id: number;
+    workshopId: number;
+    createdAt: string;
+    workshop: Pick<Workshop, 'id' | 'title' | 'capacity' | 'enrolled' | 'description' | 'categoryId'>;
+}

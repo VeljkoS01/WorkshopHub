@@ -1,8 +1,10 @@
 import { Component, input } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import type { Workshop } from './workshop.model';
 
 @Component({
     selector: 'app-workshop-card',
+    imports: [RouterLink],
     templateUrl: './workshop-card.html',
     styleUrl: './workshop-card.css'
 })

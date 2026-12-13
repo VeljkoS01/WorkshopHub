@@ -1,0 +1,46 @@
+.auth-card {
+    max-width: 620px;
+}
+
+.my-enrollments {
+    margin-top: 24px;
+    padding-top: 24px;
+    border-top: 1px solid var(--color-border);
+}
+
+.my-enrollments h2 {
+    margin: 0 0 16px;
+    font-size: 22px;
+}
+
+.enrollment-card {
+    margin-bottom: 12px;
+    padding: 16px;
+    background-color: var(--color-background);
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    overflow-wrap: anywhere;
+}
+
+.enrollment-card h3 {
+    margin: 0 0 8px;
+    font-size: 17px;
+}
+
+.enrollment-card p {
+    margin: 6px 0;
+    color: var(--color-text-muted);
+    font-size: 14px;
+}
+
+.enrollment-card a {
+    display: inline-block;
+    margin-top: 8px;
+    color: var(--color-accent);
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.enrollment-card a:hover {
+    text-decoration: underline;
+}

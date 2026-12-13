@@ -2,9 +2,7 @@
 
 <article class="workshop-card">
     <span class="category">{{ item.category.name }}</span>
-
     <h2>{{ item.title }}</h2>
-
     <p class="description">{{ item.description }}</p>
 
     <div class="capacity">
@@ -13,9 +11,7 @@
             <strong>{{ item.enrolled }} / {{ item.capacity }}</strong>
         </div>
 
-        <progress
-            [value]="item.enrolled"
-            [max]="item.capacity"
+        <progress [value]="item.enrolled" [max]="item.capacity"
             [attr.aria-label]="'Enrollment for ' + item.title">
         </progress>
 
@@ -27,4 +23,8 @@
             <span class="availability full">Workshop is full</span>
         }
     </div>
+
+    <a class="details-link" [routerLink]="['/workshops', item.id]">
+        View details <span aria-hidden="true">→</span>
+    </a>
 </article>

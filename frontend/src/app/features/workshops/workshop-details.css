@@ -1,0 +1,241 @@
+:host {
+    display: block;
+    max-width: 860px;
+    margin: 0 auto;
+}
+
+.back-link {
+    display: inline-block;
+    margin-bottom: 20px;
+    color: var(--color-accent);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.back-link:hover {
+    text-decoration: underline;
+}
+
+.details-card {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 32px;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    overflow-wrap: anywhere;
+}
+
+.details-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.category {
+    display: inline-block;
+    padding: 4px 12px;
+    background-color: var(--color-primary-light);
+    color: var(--color-accent);
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: capitalize;
+}
+
+.enrolled-badge {
+    color: var(--color-success);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+h1 {
+    margin: 0;
+    font-size: 32px;
+}
+
+.description {
+    margin: 0;
+    color: var(--color-text-muted);
+    white-space: pre-wrap;
+}
+
+.capacity {
+    padding-top: 20px;
+    border-top: 1px solid var(--color-border);
+}
+
+.capacity-label {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 14px;
+}
+
+progress {
+    display: block;
+    width: 100%;
+    height: 12px;
+    margin: 12px 0;
+    accent-color: var(--color-success);
+}
+
+.availability {
+    color: var(--color-success);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.availability.full {
+    color: var(--color-danger);
+}
+
+.enrollment-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    padding-top: 8px;
+}
+
+.primary-button,
+.secondary-button,
+.danger-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 20px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 14px;
+    text-align: center;
+}
+
+.primary-button {
+    background-color: var(--color-primary);
+    color: white;
+}
+
+.primary-button:hover:not(:disabled) {
+    background-color: var(--color-primary-dark);
+}
+
+.secondary-button {
+    background-color: transparent;
+    color: var(--color-accent);
+    border-color: var(--color-border);
+}
+
+.secondary-button:hover:not(:disabled) {
+    background-color: var(--color-primary-light);
+}
+
+.danger-button {
+    background-color: transparent;
+    color: var(--color-danger);
+    border-color: var(--color-danger);
+}
+
+.danger-button:hover:not(:disabled) {
+    background-color: var(--color-danger-background);
+}
+
+button:disabled {
+    opacity: 0.5;
+}
+
+.muted {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: 14px;
+}
+
+.sessions-section {
+    margin-top: 32px;
+}
+
+.sessions-section h2 {
+    margin: 0 0 16px;
+    font-size: 22px;
+}
+
+.sessions-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.session-card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 20px;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 10px;
+    overflow-wrap: anywhere;
+}
+
+.session-card h3 {
+    margin: 0;
+    font-size: 18px;
+}
+
+.session-time {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px;
+    color: var(--color-text-muted);
+    font-size: 14px;
+}
+
+.session-time time {
+    color: var(--color-text);
+}
+
+.message {
+    margin: 0 0 16px;
+    padding: 16px;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+}
+
+.message.error {
+    color: var(--color-danger);
+    border-color: var(--color-danger);
+    background-color: var(--color-danger-background);
+}
+
+.message.success {
+    color: var(--color-success);
+    border-color: var(--color-success);
+}
+
+.message p {
+    margin: 0 0 12px;
+}
+
+@media (max-width: 600px) {
+    .details-card {
+        padding: 20px;
+    }
+
+    h1 {
+        font-size: 26px;
+    }
+
+    .enrollment-actions {
+        align-items: stretch;
+    }
+
+    .session-time {
+        flex-direction: column;
+        gap: 2px;
+    }
+}

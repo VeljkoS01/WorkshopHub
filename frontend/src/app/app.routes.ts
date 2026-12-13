@@ -5,6 +5,7 @@ import { Register } from './features/auth/register';
 import { Account } from './features/auth/account';
 import { DashboardPlaceholder } from './features/dashboard/dashboard-placeholder';
 import { authGuard, guestGuard, roleGuard } from './core/auth/auth.guards';
+import { WorkshopDetails } from './features/workshops/workshop-details';
 
 export const routes: Routes = [
     {
@@ -15,6 +16,10 @@ export const routes: Routes = [
     {
         path: 'workshops',
         component: WorkshopList
+    },
+    {
+        path: 'workshops/:id',
+        component: WorkshopDetails
     },
     {
         path: 'login',
