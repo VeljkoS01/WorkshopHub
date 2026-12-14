@@ -1,0 +1,41 @@
+@if (auth.user(); as user) {
+    <section class="account-page">
+        <div class="page-heading">
+            <div>
+                <h1>My account</h1>
+                <p>Your profile and quick actions.</p>
+            </div>
+        </div>
+        <article class="profile-card panel">
+            <div class="profile-info">
+                <div class="avatar" aria-hidden="true">{{ user.name.charAt(0).toUpperCase() }}</div>
+                <dl class="profile-data">
+                    <div><dt>Name</dt><dd>{{ user.name }}</dd></div>
+                    <div><dt>Email</dt><dd>{{ user.email }}</dd></div>
+                    <div><dt>Role</dt><dd class="role-name">{{ user.role }}</dd></div>
+                    <div><dt>Status</dt><dd [class.active-status]="user.isActive">{{ user.isActive ? 'Active' : 'Inactive' }}</dd></div>
+                </dl>
+            </div>
+            <div class="quick-actions">
+                <h2>Quick actions</h2>
+                @if (user.role === 'student') {
+                    <a routerLink="/enrollments" class="primary-button">My enrollments →</a>
+                } @else if (user.role === 'organizer') {
+                    <a routerLink="/organizer" class="primary-button">My workshops →</a>
+                } @else if (user.role === 'admin') {
+                    <a routerLink="/organizer" class="primary-button">All workshops →</a>
+                    <a routerLink="/admin" class="secondary-button">Admin dashboard →</a>
+                }
+                @if (legacyEnrollments$ | async; as legacy) {
+                    @if (legacy.userId === user.id && legacy.hasEnrollments) {
+                        <a routerLink="/enrollments" class="secondary-button">Previous enrollments →</a>
+                    }
+                }
+                <a routerLink="/workshops" class="secondary-button">Browse workshops →</a>
+            </div>
+        </article>
+    </section>
+} @else {
+    <p class="message">Your session has ended.</p>
+    <a routerLink="/login" class="primary-button">Login again</a>
+}

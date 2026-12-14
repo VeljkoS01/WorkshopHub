@@ -1,0 +1,167 @@
+@if (canManage()) {
+    <a routerLink="/organizer" class="back-link">← Back to {{ auth.user()?.role === 'admin' ? 'all workshops' : 'my workshops' }}</a>
+    <section class="page-heading">
+        <div>
+            <h1>{{ creatingWorkshop() ? 'Create workshop' : 'Manage workshop' }}</h1>
+            <p>{{ management()?.workshop?.title ?? 'Manage workshop information and sessions.' }}</p>
+        </div>
+        <div class="actions">
+            @if (management(); as data) {
+                <a class="secondary-button" [routerLink]="['/workshops', data.workshop.id]">View public workshop</a>
+            }
+            <button type="button" class="secondary-button" [disabled]="busy() || loading()" (click)="refreshEditor()">Refresh</button>
+        </div>
+    </section>
+
+    @if (error()) {
+        <p class="message error" role="alert">{{ error() }}</p>
+    }
+    @if (success()) {
+        <p class="message success" role="status">{{ success() }}</p>
+    }
+    @if (busy() || loading()) {
+        <p class="message muted" role="status">Processing request...</p>
+    }
+
+    @if (creatingWorkshop() || management()) {
+        <section class="panel">
+            <div class="section-heading">
+                <h2>{{ creatingWorkshop() ? 'Create workshop' : 'Edit workshop' }}</h2>
+                <a routerLink="/organizer" class="secondary-button">Close</a>
+            </div>
+            <form [formGroup]="workshopForm" (ngSubmit)="saveWorkshop()">
+                <fieldset class="ui-fieldset" [disabled]="busy() || loading()">
+                    <div class="form-field">
+                        <div class="field-heading">
+                            <label for="workshopTitle">Title</label>
+                            <small class="muted">{{ workshopForm.controls.title.value.length }}/150</small>
+                        </div>
+                        <input id="workshopTitle" type="text" formControlName="title" placeholder="Workshop title" maxlength="150">
+                        @if (workshopForm.controls.title.touched && workshopForm.controls.title.invalid) {
+                            <small class="field-error">Enter a workshop title.</small>
+                        }
+                    </div>
+                    <div class="form-grid">
+                        <div class="form-field">
+                            <label for="categoryId">Category</label>
+                            <select id="categoryId" formControlName="categoryId">
+                                <option [ngValue]="0" disabled>Select a category</option>
+                                @for (category of categories(); track category.id) {
+                                    <option [ngValue]="category.id">{{ category.name }}</option>
+                                }
+                            </select>
+                            @if (workshopForm.controls.categoryId.touched && workshopForm.controls.categoryId.invalid) {
+                                <small class="field-error">Select a category.</small>
+                            }
+                        </div>
+                        <div class="form-field">
+                            <label for="capacity">Capacity</label>
+                            <input id="capacity" type="number" formControlName="capacity" min="1" max="2147483647" step="1">
+                            @if (workshopForm.controls.capacity.touched && workshopForm.controls.capacity.invalid) {
+                                <small class="field-error">Enter a positive capacity.</small>
+                            }
+                        </div>
+                    </div>
+                    <div class="form-field">
+                        <div class="field-heading">
+                            <label for="description">Description</label>
+                            <small class="muted">{{ workshopForm.controls.description.value.length }}/5000</small>
+                        </div>
+                        <textarea id="description" formControlName="description" placeholder="Describe the workshop..." rows="5" maxlength="5000"></textarea>
+                        @if (workshopForm.controls.description.touched && workshopForm.controls.description.invalid) {
+                            <small class="field-error">Enter a workshop description.</small>
+                        }
+                    </div>
+                    <div class="actions">
+                        <button type="submit" class="primary-button" [disabled]="categories().length === 0">{{ creatingWorkshop() ? 'Create workshop' : 'Save changes' }}</button>
+                        @if (management()) {
+                            <button type="button" class="danger-button" (click)="deleteWorkshop()">Delete workshop</button>
+                        }
+                    </div>
+                </fieldset>
+            </form>
+        </section>
+    }
+
+    @if (management(); as data) {
+        <section class="panel">
+            <div class="section-heading">
+                <h2>Workshop sessions</h2>
+                <span class="muted">{{ data.sessions.length }} {{ data.sessions.length === 1 ? 'session' : 'sessions' }}</span>
+            </div>
+            <div class="sessions-list">
+                @for (session of data.sessions; track session.id) {
+                    <article class="session-row" [class.selected]="editingSessionId() === session.id">
+                        <div>
+                            <h3>{{ session.title }}</h3>
+                            <p class="muted">Starts: {{ session.startsAt | date:'d.M.yyyy. HH:mm' }}</p>
+                            <p class="muted">Ends: {{ session.endsAt | date:'d.M.yyyy. HH:mm' }}</p>
+                        </div>
+                        <div class="actions">
+                            <button type="button" class="secondary-button" [disabled]="busy() || loading()" (click)="editSession(session)">Edit</button>
+                            <button type="button" class="danger-button" [disabled]="busy() || loading()" (click)="deleteSession(session)">Delete</button>
+                        </div>
+                    </article>
+                } @empty {
+                    <p class="muted">No sessions have been scheduled yet.</p>
+                }
+            </div>
+            <form class="session-form" [formGroup]="sessionForm" (ngSubmit)="saveSession()">
+                <h3>{{ editingSessionId() === null ? 'Add session' : 'Edit session' }}</h3>
+                <fieldset class="ui-fieldset" [disabled]="busy() || loading()">
+                    <div class="form-field">
+                        <div class="field-heading">
+                            <label for="sessionTitle">Title</label>
+                            <small class="muted">{{ sessionForm.controls.title.value.length }}/150</small>
+                        </div>
+                        <input id="sessionTitle" type="text" formControlName="title" placeholder="Session title" maxlength="150">
+                        @if (sessionForm.controls.title.touched && sessionForm.controls.title.invalid) {
+                            <small class="field-error">Enter a session title.</small>
+                        }
+                    </div>
+                    <div class="form-grid">
+                        <div class="form-field">
+                            <label for="startsAt">Starts at</label>
+                            <app-date-time-picker inputId="startsAt" formControlName="startsAt"></app-date-time-picker>
+                        </div>
+                        <div class="form-field">
+                            <label for="endsAt">Ends at</label>
+                            <app-date-time-picker inputId="endsAt" formControlName="endsAt"></app-date-time-picker>
+                        </div>
+                    </div>
+                    <small class="muted">Dates and times use your local time zone.</small>
+                    <div class="actions">
+                        <button type="submit" class="primary-button">{{ editingSessionId() === null ? 'Add session' : 'Save session' }}</button>
+                        @if (editingSessionId() !== null) {
+                            <button type="button" class="secondary-button" (click)="resetSessionForm()">Cancel editing</button>
+                        }
+                    </div>
+                </fieldset>
+            </form>
+        </section>
+
+        <section class="panel">
+            <div class="section-heading">
+                <h2>Participants</h2>
+                <span class="participant-count">{{ data.workshop.enrolled }} / {{ data.workshop.capacity }}</span>
+            </div>
+            @if (data.participants.length > 0) {
+                <div class="table-wrapper">
+                    <table>
+                        <thead><tr><th>Student</th><th>Enrolled on</th></tr></thead>
+                        <tbody>
+                            @for (participant of data.participants; track participant.id) {
+                                <tr><td>{{ participant.studentName }}</td><td>{{ participant.createdAt | date:'d.M.yyyy. HH:mm' }}</td></tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            } @else {
+                <p class="muted">No students have enrolled yet.</p>
+            }
+        </section>
+    }
+} @else {
+    <p class="message">Your session has ended or you no longer have access.</p>
+    <a routerLink="/workshops" class="secondary-button">Back to workshops</a>
+}

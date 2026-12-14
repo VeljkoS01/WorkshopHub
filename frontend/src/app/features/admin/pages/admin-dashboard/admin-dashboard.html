@@ -1,0 +1,151 @@
+@if (isAdmin()) {
+    <section class="page-heading">
+        <div>
+            <h1>Admin dashboard</h1>
+            <p>Manage users and workshop categories.</p>
+        </div>
+        <button type="button" class="secondary-button" [disabled]="busy()" (click)="refresh()">Refresh</button>
+    </section>
+
+    @if (error()) {
+        <p class="message error" role="alert">{{ error() }}</p>
+    }
+    @if (success()) {
+        <p class="message success" role="status">{{ success() }}</p>
+    }
+    @if (busy()) {
+        <p class="message muted" role="status">Processing request...</p>
+    }
+
+    @if (loaded()) {
+        <section class="stats-grid" aria-label="Dashboard statistics">
+            <article class="stat-card"><span>Total users</span><strong>{{ users().length }}</strong></article>
+            <article class="stat-card"><span>Active users</span><strong>{{ activeUsers() }}</strong></article>
+            <article class="stat-card"><span>Categories</span><strong>{{ categories().length }}</strong></article>
+        </section>
+
+        <section class="panel">
+            <div class="section-heading">
+                <h2>User management</h2>
+                <span class="muted">{{ filteredUsers().length }} {{ filteredUsers().length === 1 ? 'user' : 'users' }} found</span>
+            </div>
+
+            <div class="user-filters">
+                <div class="form-field">
+                    <label for="userSearch">Search users</label>
+                    <input #searchInput id="userSearch" type="search" placeholder="Search by name or email..."
+                        [value]="search()" (input)="setSearch(searchInput.value)">
+                </div>
+                <div class="user-filters-grid">
+                    <div class="form-field">
+                        <label for="roleFilter">Role</label>
+                        <select #roleFilterSelect id="roleFilter" [value]="roleFilter()" (change)="setRoleFilter(roleFilterSelect.value)">
+                            <option value="all">All roles</option>
+                            <option value="student">Student</option>
+                            <option value="organizer">Organizer</option>
+                            <option value="admin">Admin</option>
+                        </select>
+                    </div>
+                    <div class="form-field">
+                        <label for="statusFilter">Status</label>
+                        <select #statusSelect id="statusFilter" [value]="statusFilter()" (change)="setStatusFilter(statusSelect.value)">
+                            <option value="all">All statuses</option>
+                            <option value="active">Active</option>
+                            <option value="inactive">Inactive</option>
+                        </select>
+                    </div>
+                    <div class="form-field">
+                        <label for="userPageSize">Per page</label>
+                        <select #sizeSelect id="userPageSize" [value]="pageSize().toString()" (change)="setPageSize(sizeSelect.value)">
+                            <option value="5">5</option>
+                            <option value="10">10</option>
+                            <option value="20">20</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="user-filters-footer">
+                    <button type="button" class="secondary-button" (click)="resetFilters()">Reset filters</button>
+                </div>
+            </div>
+
+            <div class="users-list">
+                @for (user of visibleUsers(); track user.id) {
+                    <article class="user-card">
+                        <div class="user-heading">
+                            <div class="user-info">
+                                <h3>{{ user.name }}</h3>
+                                <p class="muted">{{ user.email }}</p>
+                                <p class="muted">Registered: {{ user.createdAt | date:'d.M.yyyy. HH:mm' }}</p>
+                            </div>
+                            <span class="user-status" [class.inactive]="!user.isActive">{{ user.isActive ? 'Active' : 'Inactive' }}</span>
+                        </div>
+                        <div class="user-footer">
+                            <div class="role-control">
+                                <label [attr.for]="'role-' + user.id">Role</label>
+                                <select #roleSelect [id]="'role-' + user.id" [disabled]="busy() || !canModifyUser(user)">
+                                    @for (role of roles; track role) {
+                                        <option [value]="role" [selected]="user.role === role">{{ role.charAt(0).toUpperCase() + role.slice(1) }}</option>
+                                    }
+                                </select>
+                                <button type="button" class="secondary-button" [disabled]="busy() || !canModifyUser(user)"
+                                    (click)="changeRole(user, roleSelect.value)">Save role</button>
+                            </div>
+                            @if (canModifyUser(user)) {
+                                <button type="button" [class.danger-button]="user.isActive" [class.primary-button]="!user.isActive"
+                                    [disabled]="busy()" (click)="toggleStatus(user)">{{ user.isActive ? 'Deactivate' : 'Activate' }}</button>
+                            } @else {
+                                <span class="muted">Your account</span>
+                            }
+                        </div>
+                    </article>
+                } @empty {
+                    <p class="muted">No users found.</p>
+                }
+            </div>
+            <app-pagination [page]="currentPage()" [totalPages]="totalPages()" [disabled]="busy()" (pageChange)="setPage($event)"></app-pagination>
+        </section>
+
+        <section class="panel">
+            <div class="section-heading">
+                <h2>Category management</h2>
+                <span class="muted">{{ categories().length }} categories</span>
+            </div>
+            <form [formGroup]="categoryForm" (ngSubmit)="saveCategory()">
+                <fieldset class="ui-fieldset" [disabled]="busy()">
+                    <div class="form-field">
+                        <div class="field-heading">
+                            <label for="categoryName">{{ editingCategoryId() === null ? 'New category' : 'Edit category' }}</label>
+                            <small class="muted">{{ categoryForm.controls.name.value.length }}/30</small>
+                        </div>
+                        <input id="categoryName" type="text" formControlName="name" placeholder="Category name" maxlength="30">
+                        @if (categoryForm.controls.name.touched && categoryForm.controls.name.invalid) {
+                            <small class="field-error">Enter a valid category name.</small>
+                        }
+                    </div>
+                    <div class="actions">
+                        <button type="submit" class="primary-button">{{ editingCategoryId() === null ? 'Add category' : 'Save category' }}</button>
+                        @if (editingCategoryId() !== null) {
+                            <button type="button" class="secondary-button" (click)="resetCategoryForm()">Cancel editing</button>
+                        }
+                    </div>
+                </fieldset>
+            </form>
+            <div class="categories-list">
+                @for (category of categories(); track category.id) {
+                    <article class="category-row" [class.selected]="editingCategoryId() === category.id">
+                        <h3>{{ category.name }}</h3>
+                        <div class="actions">
+                            <button type="button" class="secondary-button" [disabled]="busy()" (click)="editCategory(category)">Edit</button>
+                            <button type="button" class="danger-button" [disabled]="busy()" (click)="deleteCategory(category)">Delete</button>
+                        </div>
+                    </article>
+                } @empty {
+                    <p class="muted">No categories found.</p>
+                }
+            </div>
+        </section>
+    }
+} @else {
+    <p class="message">Your session has ended or you no longer have access.</p>
+    <a routerLink="/workshops" class="secondary-button">Back to workshops</a>
+}

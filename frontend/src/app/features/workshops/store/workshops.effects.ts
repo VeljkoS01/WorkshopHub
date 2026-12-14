@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { catchError, map, of, switchMap } from 'rxjs';
-import { WorkshopsApiService } from '../workshops-api.service';
+import { WorkshopsApiService } from '../services/workshops-api.service';
 import { loadWorkshops, loadWorkshopsSuccess, loadWorkshopsFailure } from './workshops.actions';
 
 @Injectable()

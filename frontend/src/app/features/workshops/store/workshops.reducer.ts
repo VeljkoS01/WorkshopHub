@@ -1,5 +1,5 @@
 import { createReducer, on } from '@ngrx/store';
-import type { PaginatedWorkshops, WorkshopQuery } from '../workshop.model';
+import type { PaginatedWorkshops, WorkshopQuery } from '../models/workshop.model';
 import { loadWorkshops, loadWorkshopsSuccess, loadWorkshopsFailure } from './workshops.actions';
 
 export const workshopsFeatureKey = 'workshops';
@@ -17,7 +17,7 @@ export const initialState: WorkshopsState = {
     error: null,
     query: {
         page: 1,
-        limit: 10,
+        limit: 9,
         sortBy: 'title',
         sortOrder: 'ASC'
     }

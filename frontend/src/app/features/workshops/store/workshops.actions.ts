@@ -1,5 +1,5 @@
 import { createAction, props } from '@ngrx/store';
-import type { PaginatedWorkshops, WorkshopQuery } from '../workshop.model';
+import type { PaginatedWorkshops, WorkshopQuery } from '../models/workshop.model';
 
 export const loadWorkshops = createAction(
     '[Workshops Page] Load Workshops',

@@ -1,0 +1,33 @@
+@let item = workshop();
+@let available = item.capacity - item.enrolled;
+
+<article class="workshop-card">
+    <span class="category">{{ item.category.name }}</span>
+    <h2>{{ item.title }}</h2>
+    <p class="description">{{ item.description }}</p>
+
+    <div class="capacity">
+        <div class="capacity-label">
+            <span>Participants</span>
+            <strong>{{ item.enrolled }} / {{ item.capacity }}</strong>
+        </div>
+        <progress class="workshop-progress" [class.low]="available === 1" [class.full]="available === 0"
+            [value]="item.enrolled" [max]="item.capacity" [attr.aria-label]="'Enrollment for ' + item.title"></progress>
+        @if (available === 0) {
+            <span class="availability full">Workshop is full</span>
+        } @else if (available === 1) {
+            <span class="availability low">1 place available</span>
+        } @else {
+            <span class="availability">{{ available }} places available</span>
+        }
+    </div>
+
+    <div class="card-actions">
+        @if (management()) {
+            <a class="secondary-button" [routerLink]="['/workshops', item.id]">View</a>
+            <a class="primary-button" [routerLink]="['/organizer', 'workshops', item.id]">Manage →</a>
+        } @else {
+            <a class="primary-button" [routerLink]="['/workshops', item.id]">View details →</a>
+        }
+    </div>
+</article>

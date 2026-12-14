@@ -1,0 +1,100 @@
+:host {
+    display: block;
+    max-width: 860px;
+    margin: 0 auto;
+}
+.details-card {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 32px;
+    overflow-wrap: anywhere;
+}
+.details-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+.enrolled-badge {
+    color: var(--color-success);
+    font-size: 14px;
+    font-weight: 600;
+}
+h1 {
+    margin: 0;
+    font-size: 32px;
+}
+.description {
+    margin: 0;
+    color: var(--color-text-muted);
+    white-space: pre-wrap;
+}
+.capacity {
+    padding-top: 20px;
+    border-top: 1px solid var(--color-border);
+}
+.enrollment-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    padding-top: 8px;
+}
+.enrollment-actions p {
+    margin: 0;
+}
+.sessions-section {
+    margin-top: 32px;
+}
+.sessions-section h2 {
+    margin: 0 0 16px;
+    font-size: 22px;
+}
+.sessions-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+.session-card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 20px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 10px;
+    overflow-wrap: anywhere;
+}
+.session-card h3 {
+    margin: 0;
+    font-size: 18px;
+}
+.session-time {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px;
+    color: var(--color-text-muted);
+    font-size: 14px;
+}
+.session-time time {
+    color: var(--color-text);
+}
+
+@media (max-width: 600px) {
+    .details-card {
+        padding: 20px;
+    }
+    h1 {
+        font-size: 26px;
+    }
+    .enrollment-actions {
+        align-items: stretch;
+    }
+    .session-time {
+        flex-direction: column;
+        gap: 2px;
+    }
+}

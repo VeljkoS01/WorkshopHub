@@ -1,0 +1,27 @@
+<header class="header">
+    <div class="navigation-container">
+        <a class="brand" routerLink="/workshops">Workshop<span>Hub</span></a>
+        <nav class="navigation" aria-label="Main navigation">
+            <a routerLink="/workshops" routerLinkActive="active" ariaCurrentWhenActive="page">Workshops</a>
+            @if (auth.user(); as user) {
+                @if (user.role === 'student') {
+                    <a routerLink="/enrollments" routerLinkActive="active" ariaCurrentWhenActive="page">My enrollments</a>
+                } @else if (user.role === 'organizer') {
+                    <a routerLink="/organizer" routerLinkActive="active" ariaCurrentWhenActive="page">My workshops</a>
+                } @else if (user.role === 'admin') {
+                    <a routerLink="/organizer" routerLinkActive="active" ariaCurrentWhenActive="page">All workshops</a>
+                    <a routerLink="/admin" routerLinkActive="active" ariaCurrentWhenActive="page">Admin</a>
+                }
+                <a routerLink="/account" routerLinkActive="active" ariaCurrentWhenActive="page">Account</a>
+                <div class="user-info">
+                    <span class="user-name">{{ user.name }}</span>
+                    <span class="role-badge">{{ user.role }}</span>
+                </div>
+                <button type="button" class="danger-button logout-button" (click)="logout()">Logout</button>
+            } @else {
+                <a routerLink="/login" routerLinkActive="active" ariaCurrentWhenActive="page">Login</a>
+                <a routerLink="/register" routerLinkActive="active" ariaCurrentWhenActive="page">Register</a>
+            }
+        </nav>
+    </div>
+</header>

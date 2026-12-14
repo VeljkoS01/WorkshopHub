@@ -36,7 +36,7 @@ export const selectWorkshopListViewModel = createSelector(
         workshops: result?.data ?? [],
         total: result?.meta.total ?? 0,
         page: result?.meta.page ?? query.page ?? 1,
-        limit: result?.meta.limit ?? query.limit ?? 10,
+        limit: result?.meta.limit ?? query.limit ?? 9,
         totalPages: result?.meta.totalPages ?? 0,
         error,
         query
