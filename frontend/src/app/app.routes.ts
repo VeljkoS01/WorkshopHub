@@ -3,10 +3,10 @@ import { WorkshopList } from './features/workshops/workshop-list';
 import { Login } from './features/auth/login';
 import { Register } from './features/auth/register';
 import { Account } from './features/auth/account';
-import { DashboardPlaceholder } from './features/dashboard/dashboard-placeholder';
 import { authGuard, guestGuard, roleGuard } from './core/auth/auth.guards';
 import { WorkshopDetails } from './features/workshops/workshop-details';
 import { OrganizerDashboard } from './features/organizer/organizer-dashboard';
+import { AdminDashboard } from './features/admin/admin-dashboard';
 
 export const routes: Routes = [
     {
@@ -44,9 +44,8 @@ export const routes: Routes = [
     },
     {
         path: 'admin',
-        component: DashboardPlaceholder,
-        canActivate: [roleGuard('admin')],
-        data: { title: 'Admin dashboard' }
+        component: AdminDashboard,
+        canActivate: [roleGuard('admin')]
     },
     {
         path: '**',
