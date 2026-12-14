@@ -119,16 +119,46 @@
                             <small class="field-error">Enter a session title.</small>
                         }
                     </div>
-                    <div class="form-grid">
+                    <div class="session-time-grid">
                         <div class="form-field">
-                            <label for="startsAt">Starts at</label>
-                            <app-date-time-picker inputId="startsAt" formControlName="startsAt"></app-date-time-picker>
+                            <label for="sessionDate">Date</label>
+                            <app-date-time-picker inputId="sessionDate" mode="date" formControlName="date"></app-date-time-picker>
+                            @if (sessionForm.controls.date.touched && sessionForm.controls.date.invalid) {
+                                <small class="field-error">Select a date.</small>
+                            }
                         </div>
                         <div class="form-field">
-                            <label for="endsAt">Ends at</label>
-                            <app-date-time-picker inputId="endsAt" formControlName="endsAt"></app-date-time-picker>
+                            <label for="sessionStartTime">Starts at</label>
+                            <app-date-time-picker inputId="sessionStartTime" mode="time" formControlName="startTime"></app-date-time-picker>
+                            @if (sessionForm.controls.startTime.touched && sessionForm.controls.startTime.invalid) {
+                                <small class="field-error">Select a start time.</small>
+                            }
+                        </div>
+                        <div class="form-field">
+                            <label for="durationMinutes">Duration (minutes)</label>
+                            <div class="duration-control">
+                                <input id="durationMinutes" type="number" formControlName="durationMinutes" min="1" step="1" placeholder="60">
+                                <span aria-hidden="true">min</span>
+                            </div>
+                            @if (sessionForm.controls.durationMinutes.invalid && (sessionForm.controls.durationMinutes.touched || editingSessionId() !== null)) {
+                                <small class="field-error">Enter a positive whole number of minutes.</small>
+                            }
                         </div>
                     </div>
+                    <div class="session-end-preview" aria-live="polite">
+                        <div>
+                            <span class="muted">Ends at</span>
+                            @if (sessionEnd(); as end) {
+                                <strong>{{ end | date:'d.M.yyyy. HH:mm' }}</strong>
+                            } @else {
+                                <strong class="preview-placeholder">—</strong>
+                            }
+                        </div>
+                        <small class="muted">Calculated automatically</small>
+                    </div>
+                    @if (sessionForm.controls.date.valid && sessionForm.controls.startTime.valid && sessionForm.controls.durationMinutes.valid && !sessionEnd()) {
+                        <small class="field-error">This date, time or duration is not valid in your local time zone.</small>
+                    }
                     <small class="muted">Dates and times use your local time zone.</small>
                     <div class="actions">
                         <button type="submit" class="primary-button">{{ editingSessionId() === null ? 'Add session' : 'Save session' }}</button>

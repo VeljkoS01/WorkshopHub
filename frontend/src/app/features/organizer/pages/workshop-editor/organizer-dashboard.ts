@@ -4,8 +4,8 @@ import { DatePipe } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { BehaviorSubject, catchError, combineLatest, distinctUntilChanged, forkJoin, map, of, switchMap, tap } from 'rxjs';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { BehaviorSubject, catchError, combineLatest, distinctUntilChanged, forkJoin, map, of, startWith, switchMap, tap } from 'rxjs';
 import type { Observable } from 'rxjs';
 import { AuthService } from '../../../../core/auth/auth.service';
 import { DateTimePicker } from '../../../../shared/components/date-time-picker/date-time-picker';
@@ -68,9 +68,15 @@ export class OrganizerDashboard implements OnInit {
 
     readonly sessionForm = this.fb.group({
         title: ['', [Validators.required, Validators.pattern(/\S/), Validators.maxLength(150)]],
-        startsAt: ['', Validators.required],
-        endsAt: ['', Validators.required]
+        date: ['', [Validators.required, Validators.pattern(/^\d{4}-\d{2}-\d{2}$/)]],
+        startTime: ['', [Validators.required, Validators.pattern(/^(?:[01]\d|2[0-3]):[0-5]\d$/)]],
+        durationMinutes: [60, [Validators.required, Validators.min(1), Validators.pattern(/^[1-9]\d*$/)]]
     });
+
+    readonly sessionEnd = toSignal(this.sessionForm.valueChanges.pipe(
+        startWith(null),
+        map(() => this.getSessionTimes()?.end ?? null)
+    ), { requireSync: true });
 
     ngOnInit(): void {
         combineLatest([
@@ -164,9 +170,23 @@ export class OrganizerDashboard implements OnInit {
             return;
         }
 
+        const start = new Date(session.startsAt);
+        const end = new Date(session.endsAt);
+        const durationMinutes = (end.getTime() - start.getTime()) / 60000;
+
+        if (!Number.isFinite(durationMinutes) || durationMinutes <= 0) {
+            this.error.set('The stored session time is invalid.');
+            return;
+        }
+
         this.clearMessages();
         this.editingSessionId.set(session.id);
-        this.sessionForm.setValue({ title: session.title, startsAt: session.startsAt, endsAt: session.endsAt });
+        this.sessionForm.setValue({
+            title: session.title,
+            date: this.formatLocalDate(start),
+            startTime: this.formatLocalTime(start),
+            durationMinutes
+        });
     }
 
     resetSessionForm(): void {
@@ -186,16 +206,15 @@ export class OrganizerDashboard implements OnInit {
             return;
         }
 
-        const { title, startsAt, endsAt } = this.sessionForm.getRawValue();
-        const start = new Date(startsAt);
-        const end = new Date(endsAt);
+        const times = this.getSessionTimes();
 
-        if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime()) || start >= end) {
-            this.error.set('The session end must be after its start.');
+        if (!times) {
+            this.error.set('Enter a valid local date and start time, and a positive whole-minute duration.');
             return;
         }
 
-        const request: SessionInput = { title: title.trim(), startsAt: start.toISOString(), endsAt: end.toISOString() };
+        const { title } = this.sessionForm.getRawValue();
+        const request: SessionInput = { title: title.trim(), startsAt: times.start.toISOString(), endsAt: times.end.toISOString() };
         const sessionId = this.editingSessionId();
         this.clearMessages();
         const request$ = sessionId === null ? this.sessionsApi.create(workshop.id, request) : this.sessionsApi.update(workshop.id, sessionId, request);
@@ -221,6 +240,50 @@ export class OrganizerDashboard implements OnInit {
             this.success.set('Session deleted successfully.');
             this.refresh$.next(undefined);
         });
+    }
+
+    private getSessionTimes(): { start: Date; end: Date } | null {
+        const { date, startTime, durationMinutes } = this.sessionForm.getRawValue();
+
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(startTime) ||
+            !Number.isSafeInteger(durationMinutes) || durationMinutes < 1) {
+            return null;
+        }
+
+        let start = new Date(`${date}T${startTime}:00`);
+        const original = this.management()?.sessions.find(session => session.id === this.editingSessionId());
+
+        if (original) {
+            const originalStart = new Date(original.startsAt);
+            if (Number.isFinite(originalStart.getTime()) && this.formatLocalDate(originalStart) === date && this.formatLocalTime(originalStart) === startTime) {
+                start = originalStart;
+            }
+        }
+
+        if (!Number.isFinite(start.getTime()) || this.formatLocalDate(start) !== date || this.formatLocalTime(start) !== startTime) {
+            return null;
+        }
+
+        const end = new Date(start.getTime() + durationMinutes * 60000);
+
+        if (!Number.isFinite(end.getTime()) || end <= start || start.getUTCFullYear() < 1 || end.getUTCFullYear() > 9999) {
+            return null;
+        }
+
+        return { start, end };
+    }
+
+    private formatLocalDate(date: Date): string {
+        const year = String(date.getFullYear()).padStart(4, '0');
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const day = String(date.getDate()).padStart(2, '0');
+        return `${year}-${month}-${day}`;
+    }
+
+    private formatLocalTime(date: Date): string {
+        const hours = String(date.getHours()).padStart(2, '0');
+        const minutes = String(date.getMinutes()).padStart(2, '0');
+        return `${hours}:${minutes}`;
     }
 
     private loadEditor(value: string | null): Observable<EditorResult> {

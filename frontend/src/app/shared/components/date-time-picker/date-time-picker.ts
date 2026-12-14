@@ -13,6 +13,7 @@ import type { Instance } from 'flatpickr/dist/types/instance';
 })
 export class DateTimePicker implements ControlValueAccessor, AfterViewInit, OnDestroy {
     readonly inputId = input.required<string>();
+    readonly mode = input<'date-time' | 'date' | 'time'>('date-time');
     @ViewChild('pickerInput', { static: true }) private pickerInput!: ElementRef<HTMLInputElement>;
     private readonly changeDetector = inject(ChangeDetectorRef);
     private picker: Instance | null = null;
@@ -22,17 +23,21 @@ export class DateTimePicker implements ControlValueAccessor, AfterViewInit, OnDe
     private onTouched: () => void = () => {};
 
     ngAfterViewInit(): void {
+        const mode = this.mode();
         this.picker = flatpickr(this.pickerInput.nativeElement, {
-            enableTime: true,
+            enableTime: mode !== 'date',
+            noCalendar: mode === 'time',
             enableSeconds: false,
             time_24hr: true,
-            dateFormat: 'j.n.Y. H:i',
+            dateFormat: mode === 'date' ? 'j.n.Y.' : mode === 'time' ? 'H:i' : 'j.n.Y. H:i',
             disableMobile: true,
             allowInput: false,
             minuteIncrement: 1,
             locale: { firstDayOfWeek: 1 },
-            onChange: dates => {
-                this.value = dates.length ? dates[0].toISOString() : '';
+            onChange: (dates, _, instance) => {
+                const date = dates[0];
+                this.value = !date ? '' : mode === 'date' ? instance.formatDate(date, 'Y-m-d') :
+                    mode === 'time' ? instance.formatDate(date, 'H:i') : date.toISOString();
                 this.onChange(this.value);
                 this.onTouched();
                 this.changeDetector.markForCheck();
@@ -82,11 +87,22 @@ export class DateTimePicker implements ControlValueAccessor, AfterViewInit, OnDe
         if (!this.picker) {
             return;
         }
-        const date = new Date(this.value);
-        if (!this.value || Number.isNaN(date.getTime())) {
+        if (!this.value) {
             this.picker.clear(false);
+            return;
+        }
+
+        if (this.mode() === 'date') {
+            this.picker.setDate(this.value, false, 'Y-m-d');
+        } else if (this.mode() === 'time') {
+            this.picker.setDate(this.value, false, 'H:i');
         } else {
-            this.picker.setDate(date, false);
+            const date = new Date(this.value);
+            if (Number.isNaN(date.getTime())) {
+                this.picker.clear(false);
+            } else {
+                this.picker.setDate(date, false);
+            }
         }
     }
 }
