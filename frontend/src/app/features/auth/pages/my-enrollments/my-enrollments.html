@@ -1,0 +1,44 @@
+<section class="page-heading">
+    <div>
+        <h1>My enrollments</h1>
+        <p>View the workshops you are enrolled in.</p>
+    </div>
+    <a routerLink="/workshops" class="secondary-button">Browse workshops →</a>
+</section>
+
+@if (auth.user(); as user) {
+    @if (state$ | async; as state) {
+        @if (state.loading || state.userId !== user.id) {
+            <p class="message" role="status">Loading enrollments...</p>
+        } @else if (state.error) {
+            <div class="message error" role="alert">
+                <p>{{ state.error }}</p>
+                <button type="button" class="secondary-button" (click)="refresh()">Retry</button>
+            </div>
+        } @else {
+            <p class="muted">{{ state.enrollments.length }} {{ state.enrollments.length === 1 ? 'enrollment' : 'enrollments' }}</p>
+            <div class="enrollments-grid">
+                @for (enrollment of state.enrollments; track enrollment.id) {
+                    <article class="enrollment-card panel">
+                        <div class="enrollment-heading">
+                            <h2>{{ enrollment.workshop.title }}</h2>
+                            <span class="enrolled-badge">✓ Enrolled</span>
+                        </div>
+                        <p class="muted description">{{ enrollment.workshop.description }}</p>
+                        <p class="muted">Enrolled on: {{ enrollment.createdAt | date:'d.M.yyyy. HH:mm' }}</p>
+                        <p>{{ enrollment.workshop.enrolled }} / {{ enrollment.workshop.capacity }} participants</p>
+                        <a [routerLink]="['/workshops', enrollment.workshopId]" class="primary-button">View workshop →</a>
+                    </article>
+                } @empty {
+                    <div class="message empty">
+                        <p>You have no workshop enrollments yet.</p>
+                        <a routerLink="/workshops" class="primary-button">Explore workshops</a>
+                    </div>
+                }
+            </div>
+        }
+    }
+} @else {
+    <p class="message">Your session has ended.</p>
+    <a routerLink="/login" class="primary-button">Login again</a>
+}

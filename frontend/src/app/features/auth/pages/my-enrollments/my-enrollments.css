@@ -1,0 +1,46 @@
+.enrollments-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+.enrollment-card {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    overflow-wrap: anywhere;
+}
+.enrollment-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+.enrollment-heading h2 {
+    margin: 0;
+    font-size: 20px;
+}
+.enrolled-badge {
+    color: var(--color-success);
+    font-size: 13px;
+    font-weight: 600;
+}
+.enrollment-card p {
+    margin: 0;
+}
+.description {
+    flex: 1;
+}
+.enrollment-card a {
+    align-self: flex-start;
+}
+.empty {
+    grid-column: 1 / -1;
+}
+
+@media (max-width: 700px) {
+    .enrollments-grid {
+        grid-template-columns: 1fr;
+    }
+}

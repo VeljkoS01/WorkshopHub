@@ -1,0 +1,21 @@
+:host {
+    display: block;
+    min-width: 0;
+}
+.picker-control {
+    position: relative;
+}
+.picker-control .date-time-input {
+    padding-right: 40px;
+    cursor: pointer;
+}
+.picker-control svg {
+    position: absolute;
+    top: 50%;
+    right: 14px;
+    width: 18px;
+    height: 18px;
+    color: var(--color-accent);
+    transform: translateY(-50%);
+    pointer-events: none;
+}

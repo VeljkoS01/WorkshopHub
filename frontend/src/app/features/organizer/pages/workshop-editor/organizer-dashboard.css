@@ -1,0 +1,125 @@
+:host {
+    display: block;
+}
+.sessions-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+.session-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding: 20px;
+    background: var(--color-background);
+    border: 1px solid var(--color-border);
+    border-radius: 10px;
+    overflow-wrap: anywhere;
+}
+.session-row.selected {
+    border-color: var(--color-primary);
+}
+.session-row h3 {
+    margin: 0 0 8px;
+    font-size: 18px;
+}
+.session-row p {
+    margin: 4px 0;
+}
+.session-form {
+    margin-top: 24px;
+    padding-top: 24px;
+    border-top: 1px solid var(--color-border);
+}
+.session-form h3 {
+    margin: 0 0 20px;
+    font-size: 19px;
+}
+.session-time-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+}
+.duration-control {
+    position: relative;
+}
+.duration-control input {
+    padding-right: 72px;
+}
+.duration-control span {
+    position: absolute;
+    top: 50%;
+    right: 30px;
+    color: var(--color-text-muted);
+    font-size: 14px;
+    transform: translateY(-50%);
+    pointer-events: none;
+}
+.session-end-preview {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 14px 16px;
+    background: var(--color-background);
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+}
+.session-end-preview > div {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+.session-end-preview strong {
+    color: var(--color-success);
+    font-size: 17px;
+    font-variant-numeric: tabular-nums;
+}
+.session-end-preview .preview-placeholder {
+    color: var(--color-text-muted);
+}
+.participant-count {
+    color: var(--color-success);
+    font-weight: 700;
+}
+.table-wrapper {
+    overflow-x: auto;
+}
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+th, td {
+    padding: 14px 12px;
+    border-bottom: 1px solid var(--color-border);
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+th {
+    color: var(--color-text-muted);
+    font-weight: 600;
+}
+tr:last-child td {
+    border-bottom: none;
+}
+
+@media (max-width: 700px) {
+    .session-time-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 600px) {
+    .session-row {
+        align-items: stretch;
+        flex-direction: column;
+        padding: 16px;
+    }
+    .actions > * {
+        flex: 1;
+    }
+}

@@ -1,0 +1,38 @@
+:host {
+    display: block;
+    min-width: 0;
+}
+.workshop-card {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    height: 100%;
+    padding: 24px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    overflow-wrap: anywhere;
+}
+h2 {
+    margin: 0;
+    font-size: 21px;
+}
+.description {
+    margin: 0;
+    color: var(--color-text-muted);
+    line-height: 1.5;
+    flex: 1;
+}
+.capacity {
+    padding-top: 16px;
+    border-top: 1px solid var(--color-border);
+}
+.card-actions {
+    display: flex;
+    align-items: stretch;
+    gap: 10px;
+}
+.card-actions > a {
+    flex: 1;
+    min-width: 0;
+}

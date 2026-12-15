@@ -1,0 +1,89 @@
+<section class="auth-page">
+    <div class="auth-card">
+        <h1>Register</h1>
+        <p class="subtitle">Create your WorkshopHub account.</p>
+
+        @if (registered()) {
+            <p class="form-success" role="status">
+                Your account has been created successfully.
+            </p>
+
+            <p class="auth-footer">
+                <a routerLink="/login">Continue to login</a>
+            </p>
+        } @else {
+            <form [formGroup]="form" (ngSubmit)="submit()">
+                <div class="form-field">
+                    <div class="field-heading">
+                        <label for="name">Name</label>
+                        <small class="character-counter">
+                            {{ form.controls.name.value.length }}/100
+                        </small>
+                    </div>
+
+                    <input id="name" type="text" formControlName="name"
+                        placeholder="Your name" autocomplete="name" maxlength="100">
+
+                    @if (form.controls.name.touched && form.controls.name.invalid) {
+                        <small class="field-error">Enter your name.</small>
+                    }
+                </div>
+
+                <div class="form-field">
+                    <div class="field-heading">
+                        <label for="email">Email</label>
+                        <small class="character-counter">
+                            {{ form.controls.email.value.length }}/254
+                        </small>
+                    </div>
+
+                    <input id="email" type="email" formControlName="email"
+                        placeholder="Your email" autocomplete="email" maxlength="254">
+
+                    @if (form.controls.email.touched && form.controls.email.invalid) {
+                        <small class="field-error">Enter a valid email address.</small>
+                    }
+                </div>
+
+                <div class="form-field">
+                    <div class="field-heading">
+                        <label for="password">Password</label>
+                        <small class="character-counter">
+                            {{ form.controls.password.value.length }}/72
+                        </small>
+                    </div>
+
+                    <div class="password-wrapper">
+                        <input id="password" [type]="showPassword() ? 'text' : 'password'"
+                            formControlName="password" placeholder="Your password"
+                            autocomplete="new-password" maxlength="72">
+
+                        <button type="button" class="password-toggle"
+                            (click)="showPassword.set(!showPassword())">
+                            {{ showPassword() ? 'Hide' : 'Show' }}
+                        </button>
+                    </div>
+
+                    <small class="hint"
+                        [class.field-error]="form.controls.password.touched && form.controls.password.invalid"
+                        [class.password-valid]="form.controls.password.valid">
+                        At least 8 characters.
+                    </small>
+                </div>
+
+                @if (error()) {
+                    <p class="form-error" role="alert">{{ error() }}</p>
+                }
+
+                <button type="submit" [disabled]="pending()">
+                    {{ pending() ? 'Creating account...' : 'Register' }}
+                </button>
+            </form>
+
+            <p class="auth-footer">
+                Already have an account?
+                <a routerLink="/login">Login</a>
+            </p>
+        }
+    </div>
+</section>

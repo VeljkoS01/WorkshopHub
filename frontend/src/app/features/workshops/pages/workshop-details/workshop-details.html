@@ -1,0 +1,89 @@
+<a routerLink="/workshops" class="back-link">← Back to workshops</a>
+
+@if (auth.user() && actionMessage()) {
+    <div class="action-feedback">
+        <p class="message" [class.error]="actionError()" [class.success]="!actionError()"
+            [attr.role]="actionError() ? 'alert' : 'status'">{{ actionMessage() }}</p>
+        <button type="button" class="secondary-button" (click)="actionMessage.set(null)">Dismiss</button>
+    </div>
+}
+
+@if (state$ | async; as state) {
+    @if (state.loading) {
+        <p class="message" role="status">Loading workshop details...</p>
+    } @else if (state.error) {
+        <div class="message error" role="alert">
+            <p>{{ state.error }}</p>
+            <button type="button" class="secondary-button" (click)="refresh()">Retry</button>
+        </div>
+    } @else if (state.workshop; as workshop) {
+        @let available = workshop.capacity - workshop.enrolled;
+        <article class="details-card panel">
+            <div class="details-heading">
+                <span class="category">{{ workshop.category.name }}</span>
+                @if (state.enrolled === true && state.userId === auth.user()?.id) {
+                    <span class="enrolled-badge">✓ Enrolled</span>
+                }
+            </div>
+            <h1>{{ workshop.title }}</h1>
+            <p class="description">{{ workshop.description }}</p>
+
+            <div class="capacity">
+                <div class="capacity-label">
+                    <span>Participants</span>
+                    <strong>{{ workshop.enrolled }} / {{ workshop.capacity }}</strong>
+                </div>
+                <progress class="workshop-progress" [class.low]="available === 1" [class.full]="available === 0"
+                    [value]="workshop.enrolled" [max]="workshop.capacity" [attr.aria-label]="'Enrollment for ' + workshop.title"></progress>
+                @if (available === 0) {
+                    <span class="availability full">Workshop is full</span>
+                } @else if (available === 1) {
+                    <span class="availability low">1 place available</span>
+                } @else {
+                    <span class="availability">{{ available }} places available</span>
+                }
+            </div>
+
+            <div class="enrollment-actions">
+                @if (auth.user(); as user) {
+                    @if (state.enrolled === null || state.userId !== user.id) {
+                        <p class="muted">Enrollment status could not be confirmed.</p>
+                        <button type="button" class="secondary-button" [disabled]="pending()" (click)="refresh()">Retry</button>
+                    } @else if (state.enrolled) {
+                        <button type="button" class="danger-button" [disabled]="pending()"
+                            (click)="changeEnrollment(workshop, true, state.userId)">{{ pending() ? 'Canceling...' : 'Cancel enrollment' }}</button>
+                    } @else if (user.role === 'student') {
+                        <button type="button" class="primary-button" [disabled]="pending() || available <= 0"
+                            (click)="changeEnrollment(workshop, false, state.userId)">{{ pending() ? 'Enrolling...' : 'Enroll in workshop' }}</button>
+                    } @else {
+                        <p class="muted">Only students can enroll in workshops.</p>
+                    }
+                } @else {
+                    <p class="muted">Log in to enroll in this workshop.</p>
+                    <a routerLink="/login" class="primary-button">Login</a>
+                }
+            </div>
+        </article>
+
+        <section class="sessions-section">
+            <h2>Workshop sessions</h2>
+            <div class="sessions-list">
+                @for (session of state.sessions; track session.id) {
+                    <article class="session-card">
+                        <h3>{{ session.title }}</h3>
+                        <div class="session-time">
+                            <span>Starts</span>
+                            <time [attr.datetime]="session.startsAt">{{ session.startsAt | date:'d.M.yyyy. HH:mm' }}</time>
+                        </div>
+                        <div class="session-time">
+                            <span>Ends</span>
+                            <time [attr.datetime]="session.endsAt">{{ session.endsAt | date:'d.M.yyyy. HH:mm' }}</time>
+                        </div>
+                    </article>
+                } @empty {
+                    <p class="message">No sessions have been scheduled yet.</p>
+                }
+            </div>
+        </section>
+    }
+}
