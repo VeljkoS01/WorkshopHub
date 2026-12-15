@@ -7,11 +7,22 @@
         <button type="button" class="secondary-button" [disabled]="busy()" (click)="refresh()">Refresh</button>
     </section>
 
-    @if (error()) {
-        <p class="message error" role="alert">{{ error() }}</p>
+    <ng-template #feedback>
+        @if (error()) {
+            <p class="message error" role="alert">{{ error() }}</p>
+        }
+        @if (success()) {
+            <p class="message success" role="status">{{ success() }}</p>
+        }
+    </ng-template>
+    @if (feedbackArea() === 'page') {
+        <ng-container [ngTemplateOutlet]="feedback"></ng-container>
     }
-    @if (success()) {
-        <p class="message success" role="status">{{ success() }}</p>
+    @if (feedbackArea() === 'row' && (success() || (error() && !rowErrorVisible()))) {
+        <div class="admin-action-feedback">
+            <ng-container [ngTemplateOutlet]="feedback"></ng-container>
+            <button type="button" class="secondary-button" (click)="clearMessages()">Dismiss</button>
+        </div>
     }
     @if (busy()) {
         <p class="message muted" role="status">Processing request...</p>
@@ -88,7 +99,7 @@
                                     }
                                 </select>
                                 <button type="button" class="secondary-button" [disabled]="busy() || !canModifyUser(user)"
-                                    (click)="changeRole(user, roleSelect.value)">Save role</button>
+                                    (click)="changeRole(user, roleSelect)">Save role</button>
                             </div>
                             @if (canModifyUser(user)) {
                                 <button type="button" [class.danger-button]="user.isActive" [class.primary-button]="!user.isActive"
@@ -97,6 +108,11 @@
                                 <span class="muted">Your account</span>
                             }
                         </div>
+                        @if (rowErrorVisible() && feedbackTarget()?.kind === 'user' && feedbackTarget()?.id === user.id) {
+                            <div class="admin-row-feedback">
+                                <p class="message error" role="alert">{{ error() }}</p>
+                            </div>
+                        }
                     </article>
                 } @empty {
                     <p class="muted">No users found.</p>
@@ -122,6 +138,9 @@
                             <small class="field-error">Enter a valid category name.</small>
                         }
                     </div>
+                    @if (feedbackArea() === 'category') {
+                        <ng-container [ngTemplateOutlet]="feedback"></ng-container>
+                    }
                     <div class="actions">
                         <button type="submit" class="primary-button">{{ editingCategoryId() === null ? 'Add category' : 'Save category' }}</button>
                         @if (editingCategoryId() !== null) {
@@ -133,11 +152,18 @@
             <div class="categories-list">
                 @for (category of categories(); track category.id) {
                     <article class="category-row" [class.selected]="editingCategoryId() === category.id">
-                        <h3>{{ category.name }}</h3>
-                        <div class="actions">
-                            <button type="button" class="secondary-button" [disabled]="busy()" (click)="editCategory(category)">Edit</button>
-                            <button type="button" class="danger-button" [disabled]="busy()" (click)="deleteCategory(category)">Delete</button>
+                        <div class="category-heading">
+                            <h3>{{ category.name }}</h3>
+                            <div class="actions">
+                                <button type="button" class="secondary-button" [disabled]="busy()" (click)="editCategory(category)">Edit</button>
+                                <button type="button" class="danger-button" [disabled]="busy()" (click)="deleteCategory(category)">Delete</button>
+                            </div>
                         </div>
+                        @if (rowErrorVisible() && feedbackTarget()?.kind === 'category' && feedbackTarget()?.id === category.id) {
+                            <div class="admin-row-feedback">
+                                <p class="message error" role="alert">{{ error() }}</p>
+                            </div>
+                        }
                     </article>
                 } @empty {
                     <p class="muted">No categories found.</p>

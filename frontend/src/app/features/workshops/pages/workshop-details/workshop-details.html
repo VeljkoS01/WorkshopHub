@@ -1,8 +1,11 @@
 <a routerLink="/workshops" class="back-link">← Back to workshops</a>
 
 @if (auth.user() && actionMessage()) {
-    <p class="message" [class.error]="actionError()" [class.success]="!actionError()"
-        [attr.role]="actionError() ? 'alert' : 'status'">{{ actionMessage() }}</p>
+    <div class="action-feedback">
+        <p class="message" [class.error]="actionError()" [class.success]="!actionError()"
+            [attr.role]="actionError() ? 'alert' : 'status'">{{ actionMessage() }}</p>
+        <button type="button" class="secondary-button" (click)="actionMessage.set(null)">Dismiss</button>
+    </div>
 }
 
 @if (state$ | async; as state) {

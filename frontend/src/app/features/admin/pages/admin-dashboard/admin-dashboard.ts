@@ -1,6 +1,6 @@
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import type { OnInit } from '@angular/core';
-import { DatePipe } from '@angular/common';
+import { DatePipe, NgTemplateOutlet } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -16,7 +16,7 @@ import { UsersApiService } from '../../services/users-api.service';
 
 @Component({
     selector: 'app-admin-dashboard',
-    imports: [ReactiveFormsModule, DatePipe, RouterLink, Pagination],
+    imports: [ReactiveFormsModule, DatePipe, RouterLink, Pagination, NgTemplateOutlet],
     templateUrl: './admin-dashboard.html',
     styleUrl: './admin-dashboard.css'
 })
@@ -34,6 +34,8 @@ export class AdminDashboard implements OnInit {
     readonly loaded = signal(false);
     readonly error = signal<string | null>(null);
     readonly success = signal<string | null>(null);
+    readonly feedbackArea = signal<'page' | 'category' | 'row'>('page');
+    readonly feedbackTarget = signal<{ kind: 'user' | 'category'; id: number } | null>(null);
     readonly search = signal('');
     readonly roleFilter = signal('all');
     readonly statusFilter = signal('all');
@@ -63,6 +65,18 @@ export class AdminDashboard implements OnInit {
     readonly visibleUsers = computed(() => {
         const start = (this.currentPage() - 1) * this.pageSize();
         return this.filteredUsers().slice(start, start + this.pageSize());
+    });
+
+    readonly rowErrorVisible = computed(() => {
+        const target = this.feedbackTarget();
+
+        if (!this.loaded() || this.feedbackArea() !== 'row' || !this.error() || !target) {
+            return false;
+        }
+
+        return target.kind === 'user'
+            ? this.visibleUsers().some(user => user.id === target.id)
+            : this.categories().some(category => category.id === target.id);
     });
 
     readonly categoryForm = this.fb.group({
@@ -138,17 +152,21 @@ export class AdminDashboard implements OnInit {
         return this.isAdmin() && user.id !== this.auth.user()?.id;
     }
 
-    changeRole(user: User, value: string): void {
+    changeRole(user: User, select: HTMLSelectElement): void {
         if (this.busy() || !this.loaded() || !this.canModifyUser(user)) {
             return;
         }
 
-        const role = this.roles.find(item => item === value);
+        const role = this.roles.find(item => item === select.value);
+        select.value = user.role;
 
         if (!role || role === user.role) {
             return;
         }
 
+        this.clearMessages();
+        this.feedbackArea.set('row');
+        this.feedbackTarget.set({ kind: 'user', id: user.id });
         if (user.role === 'admin' && user.isActive && this.activeAdmins() <= 1) {
             this.error.set('The last active administrator cannot be demoted.');
             return;
@@ -158,10 +176,10 @@ export class AdminDashboard implements OnInit {
             return;
         }
 
-        this.clearMessages();
-        this.run(this.usersApi.updateRole(user.id, role), () => {
+        this.run(this.usersApi.updateRole(user.id, role), updated => {
+            this.users.update(users => users.map(item => item.id === updated.id ? updated : item));
+            this.page.set(this.currentPage());
             this.success.set(`${user.name}'s role updated successfully.`);
-            this.loadData();
         });
     }
 
@@ -170,6 +188,9 @@ export class AdminDashboard implements OnInit {
             return;
         }
 
+        this.clearMessages();
+        this.feedbackArea.set('row');
+        this.feedbackTarget.set({ kind: 'user', id: user.id });
         if (user.role === 'admin' && user.isActive && this.activeAdmins() <= 1) {
             this.error.set('The last active administrator cannot be deactivated.');
             return;
@@ -182,10 +203,10 @@ export class AdminDashboard implements OnInit {
             return;
         }
 
-        this.clearMessages();
-        this.run(this.usersApi.updateStatus(user.id, isActive), () => {
+        this.run(this.usersApi.updateStatus(user.id, isActive), updated => {
+            this.users.update(users => users.map(item => item.id === updated.id ? updated : item));
+            this.page.set(this.currentPage());
             this.success.set(`${user.name}'s account ${isActive ? 'activated' : 'deactivated'}.`);
-            this.loadData();
         });
     }
 
@@ -199,7 +220,10 @@ export class AdminDashboard implements OnInit {
         this.categoryForm.reset({ name: category.name });
     }
 
-    resetCategoryForm(): void {
+    resetCategoryForm(clearFeedback = true): void {
+        if (clearFeedback) {
+            this.clearMessages();
+        }
         this.editingCategoryId.set(null);
         this.categoryForm.reset();
     }
@@ -209,6 +233,8 @@ export class AdminDashboard implements OnInit {
             return;
         }
 
+        this.clearMessages();
+        this.feedbackArea.set('category');
         if (this.categoryForm.invalid) {
             this.categoryForm.markAllAsTouched();
             this.error.set('Enter a valid category name.');
@@ -218,13 +244,12 @@ export class AdminDashboard implements OnInit {
         const name = this.categoryForm.getRawValue().name.trim().toLowerCase();
         const id = this.editingCategoryId();
 
-        this.clearMessages();
         const request$ = id === null ? this.categoriesApi.create(name) : this.categoriesApi.update(id, name);
 
-        this.run(request$, () => {
+        this.run(request$, category => {
+            this.categories.update(items => [...items.filter(item => item.id !== category.id), category].sort((a, b) => a.name.localeCompare(b.name)));
+            this.resetCategoryForm(false);
             this.success.set(id === null ? 'Category created successfully.' : 'Category updated successfully.');
-            this.resetCategoryForm();
-            this.loadData();
         });
     }
 
@@ -234,12 +259,14 @@ export class AdminDashboard implements OnInit {
         }
 
         this.clearMessages();
+        this.feedbackArea.set('row');
+        this.feedbackTarget.set({ kind: 'category', id: category.id });
         this.run(this.categoriesApi.remove(category.id), () => {
-            this.success.set('Category deleted successfully.');
+            this.categories.update(items => items.filter(item => item.id !== category.id));
             if (this.editingCategoryId() === category.id) {
-                this.resetCategoryForm();
+                this.resetCategoryForm(false);
             }
-            this.loadData();
+            this.success.set('Category deleted successfully.');
         });
     }
 
@@ -286,7 +313,9 @@ export class AdminDashboard implements OnInit {
         return 'The operation could not be confirmed. Refresh the dashboard before trying again.';
     }
 
-    private clearMessages(): void {
+    clearMessages(): void {
+        this.feedbackArea.set('page');
+        this.feedbackTarget.set(null);
         this.error.set(null);
         this.success.set(null);
     }

@@ -4,6 +4,7 @@ import { DataSource } from 'typeorm';
 import type { Repository } from 'typeorm';
 import { UserEntity } from '../user.entity.js';
 import { UserRole } from '../user-role.enum.js';
+import { WorkshopEntity } from '../../workshops/workshop.entity.js';
 import { toPublicUser } from '../../auth/public-user.mapper.js';
 import type { RegisteredUserDto } from '../../auth/dto/registered-user.dto.js';
 
@@ -89,7 +90,10 @@ export class UserAdministrationService {
                     );
                 }
 
-                const target = await repository.findOneBy({ id });
+                const target = await repository.findOne({
+                    where: { id },
+                    lock: { mode: 'pessimistic_write' }
+                });
 
                 if (!target) {
                     throw new NotFoundException(
@@ -132,6 +136,21 @@ export class UserAdministrationService {
                     throw new ForbiddenException(
                         'You cannot change your own role or deactivate your own account'
                     );
+                }
+
+                const removesWorkshopManagement = nextRole !== target.role && nextRole === UserRole.STUDENT;
+                const deactivatesUser = target.isActive && !nextIsActive;
+
+                if (removesWorkshopManagement || deactivatesUser) {
+                    const ownedWorkshops = await manager.countBy(WorkshopEntity, { organizerId: target.id });
+
+                    if (ownedWorkshops > 0) {
+                        throw new ConflictException(
+                            removesWorkshopManagement
+                                ? 'Cannot change a workshop owner to student'
+                                : 'Cannot deactivate a user who owns workshops'
+                        );
+                    }
                 }
 
                 target.role = nextRole;

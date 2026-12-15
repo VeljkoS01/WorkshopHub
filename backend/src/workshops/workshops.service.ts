@@ -1,12 +1,13 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import type { Repository } from 'typeorm';
 import type { CreateWorkshopDto } from './dto/create-workshop.dto.js';
 import type { UpdateWorkshopDto } from './dto/update-workshop.dto.js';
 import type { RegisteredUserDto } from '../auth/dto/registered-user.dto.js';
-import { CategoriesService } from '../categories/categories.service.js';
 import { WorkshopEntity } from './workshop.entity.js';
 import { CategoryEntity } from '../categories/category.entity.js';
+import { UserEntity } from '../users/user.entity.js';
+import { UserRole } from '../users/user-role.enum.js';
 import { DataSource } from 'typeorm';
 import { assertCanManageWorkshop } from './workshop-access.js';
 import type { QueryWorkshopsDto, WorkshopSortField } from './dto/query-workshops.dto.js';
@@ -19,7 +20,6 @@ export class WorkshopsService {
     constructor(
         @InjectRepository(WorkshopEntity)
         private readonly workshopsRepository: Repository<WorkshopEntity>,
-        private readonly categoriesService: CategoriesService,
         private readonly dataSource: DataSource
     ) {}
 
@@ -143,21 +143,35 @@ export class WorkshopsService {
         user: RegisteredUserDto
     ): Promise<WorkshopEntity> {
 
-        const category = await this.categoriesService
-            .findOneBy(dto.categoryId);
-
-        const workshop = this.workshopsRepository.create({
-            ...dto,
-            category,
-            enrolled: 0,
-            organizerId: user.id
-        });
-
         try {
+            return await this.dataSource.transaction('READ COMMITTED', async manager => {
+                const organizer = await manager.findOne(UserEntity, {
+                    where: { id: user.id },
+                    lock: { mode: 'pessimistic_write' }
+                });
 
-            return await this.workshopsRepository.save(
-                workshop
-            );
+                if (!organizer || !organizer.isActive) {
+                    throw new UnauthorizedException();
+                }
+                if (organizer.role !== UserRole.ORGANIZER && organizer.role !== UserRole.ADMIN) {
+                    throw new ForbiddenException('Only organizers and administrators can create workshops');
+                }
+
+                const category = await manager.findOneBy(CategoryEntity, { id: dto.categoryId });
+
+                if (!category) {
+                    throw new NotFoundException(`Category with id ${dto.categoryId} not found`);
+                }
+
+                const workshop = manager.create(WorkshopEntity, {
+                    ...dto,
+                    category,
+                    enrolled: 0,
+                    organizerId: organizer.id
+                });
+
+                return manager.save(WorkshopEntity, workshop);
+            });
 
         } catch (error) {
 

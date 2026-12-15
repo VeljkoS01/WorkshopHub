@@ -203,9 +203,9 @@ RxJS is used for HTTP requests, debounced search, combining data streams, error 
 
 ### Authentication and authorization
 
-Passwords are hashed using bcrypt. Passport JWT validates signed access tokens; protected API requests use the `Authorization: Bearer <token>` header. The backend checks the current user's role and active status and enforces workshop ownership independently of frontend route guards.
+Passwords are hashed using bcrypt. Passport JWT validates signed access tokens; protected API requests use the `Authorization: Bearer <token>` header. The backend checks the current user's role and active status and enforces workshop ownership independently of frontend route guards. Users who own workshops may switch between organizer and admin, but cannot be changed to student or deactivated until they no longer own any workshops. Existing protections against self-demotion and removal of the last active administrator still apply. Workshop creation and these administrative changes lock the owner row to prevent concurrent requests from bypassing this rule.
 
-Access tokens expire after 15 minutes. Remember me stores the token in `localStorage` rather than `sessionStorage`, but does not extend token validity. Refresh tokens are not implemented. Logout removes the locally stored token; it does not revoke an already issued token on the server.
+Access tokens expire after 45 minutes. Remember me stores the token in `localStorage` rather than `sessionStorage`, but does not extend token validity. Refresh tokens are not implemented. Logout removes the locally stored token; it does not revoke an already issued token on the server.
 
 ## REST API overview
 

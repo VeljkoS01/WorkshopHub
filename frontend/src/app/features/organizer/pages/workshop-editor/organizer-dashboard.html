@@ -13,11 +13,22 @@
         </div>
     </section>
 
-    @if (error()) {
-        <p class="message error" role="alert">{{ error() }}</p>
+    <ng-template #feedback>
+        @if (error()) {
+            <p class="message error" role="alert">{{ error() }}</p>
+        }
+        @if (success()) {
+            <p class="message success" role="status">{{ success() }}</p>
+        }
+    </ng-template>
+    @if (feedbackArea() === 'page') {
+        <ng-container [ngTemplateOutlet]="feedback"></ng-container>
     }
-    @if (success()) {
-        <p class="message success" role="status">{{ success() }}</p>
+    @if (feedbackArea() === 'row' && (error() || success())) {
+        <div class="action-feedback">
+            <ng-container [ngTemplateOutlet]="feedback"></ng-container>
+            <button type="button" class="secondary-button" (click)="clearMessages()">Dismiss</button>
+        </div>
     }
     @if (busy() || loading()) {
         <p class="message muted" role="status">Processing request...</p>
@@ -72,6 +83,9 @@
                             <small class="field-error">Enter a workshop description.</small>
                         }
                     </div>
+                    @if (feedbackArea() === 'workshop') {
+                        <ng-container [ngTemplateOutlet]="feedback"></ng-container>
+                    }
                     <div class="actions">
                         <button type="submit" class="primary-button" [disabled]="categories().length === 0">{{ creatingWorkshop() ? 'Create workshop' : 'Save changes' }}</button>
                         @if (management()) {
@@ -147,19 +161,21 @@
                     </div>
                     <div class="session-end-preview" aria-live="polite">
                         <div>
-                            <span class="muted">Ends at</span>
-                            @if (sessionEnd(); as end) {
-                                <strong>{{ end | date:'d.M.yyyy. HH:mm' }}</strong>
+                            <span class="muted">Session preview</span>
+                            @if (sessionTimes(); as times) {
+                                <strong>{{ times.start | date:'d.M.yyyy. H:mm' }}–{{ (times.start | date:'yyyy-MM-dd') === (times.end | date:'yyyy-MM-dd') ? (times.end | date:'H:mm') : (times.end | date:'d.M.yyyy. H:mm') }}</strong>
                             } @else {
                                 <strong class="preview-placeholder">—</strong>
                             }
                         </div>
-                        <small class="muted">Calculated automatically</small>
                     </div>
-                    @if (sessionForm.controls.date.valid && sessionForm.controls.startTime.valid && sessionForm.controls.durationMinutes.valid && !sessionEnd()) {
+                    @if (sessionForm.controls.date.valid && sessionForm.controls.startTime.valid && sessionForm.controls.durationMinutes.valid && !sessionTimes()) {
                         <small class="field-error">This date, time or duration is not valid in your local time zone.</small>
                     }
                     <small class="muted">Dates and times use your local time zone.</small>
+                    @if (feedbackArea() === 'session') {
+                        <ng-container [ngTemplateOutlet]="feedback"></ng-container>
+                    }
                     <div class="actions">
                         <button type="submit" class="primary-button">{{ editingSessionId() === null ? 'Add session' : 'Save session' }}</button>
                         @if (editingSessionId() !== null) {

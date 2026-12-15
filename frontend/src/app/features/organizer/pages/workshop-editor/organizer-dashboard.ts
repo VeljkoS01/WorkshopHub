@@ -1,6 +1,6 @@
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import type { OnInit } from '@angular/core';
-import { DatePipe } from '@angular/common';
+import { DatePipe, NgTemplateOutlet } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -30,7 +30,7 @@ interface EditorResult {
 
 @Component({
     selector: 'app-organizer-dashboard',
-    imports: [ReactiveFormsModule, DatePipe, RouterLink, DateTimePicker],
+    imports: [ReactiveFormsModule, DatePipe, RouterLink, DateTimePicker, NgTemplateOutlet],
     templateUrl: './organizer-dashboard.html',
     styleUrl: './organizer-dashboard.css'
 })
@@ -50,6 +50,7 @@ export class OrganizerDashboard implements OnInit {
     readonly loading = signal(false);
     readonly error = signal<string | null>(null);
     readonly success = signal<string | null>(null);
+    readonly feedbackArea = signal<'page' | 'workshop' | 'session' | 'row'>('page');
     readonly categories = signal<Category[]>([]);
     readonly management = signal<WorkshopManagement | null>(null);
     readonly creatingWorkshop = signal(false);
@@ -73,9 +74,9 @@ export class OrganizerDashboard implements OnInit {
         durationMinutes: [60, [Validators.required, Validators.min(1), Validators.pattern(/^[1-9]\d*$/)]]
     });
 
-    readonly sessionEnd = toSignal(this.sessionForm.valueChanges.pipe(
+    readonly sessionTimes = toSignal(this.sessionForm.valueChanges.pipe(
         startWith(null),
-        map(() => this.getSessionTimes()?.end ?? null)
+        map(() => this.getSessionTimes())
     ), { requireSync: true });
 
     ngOnInit(): void {
@@ -89,6 +90,7 @@ export class OrganizerDashboard implements OnInit {
             this.loading.set(false);
             this.categories.set(data.categories);
             if (data.error) {
+                this.clearMessages();
                 this.error.set(data.error);
             } else if (data.management) {
                 this.applyManagement(data.management);
@@ -116,6 +118,8 @@ export class OrganizerDashboard implements OnInit {
         if (!this.creatingWorkshop() && (!selected || !this.canManageWorkshop(selected))) {
             return;
         }
+        this.clearMessages();
+        this.feedbackArea.set('workshop');
         if (this.workshopForm.invalid) {
             this.workshopForm.markAllAsTouched();
             this.error.set('Complete all workshop fields correctly.');
@@ -134,13 +138,14 @@ export class OrganizerDashboard implements OnInit {
         }
 
         const request: WorkshopInput = { title: title.trim(), categoryId, capacity, description: description.trim() };
-        this.clearMessages();
         const request$ = selected ? this.workshopsApi.update(selected.id, request) : this.workshopsApi.create(request);
 
         this.run(request$, workshop => {
             if (selected) {
+                this.management.update(data => data ? { ...data, workshop } : data);
+                const { title, categoryId, capacity, description } = workshop;
+                this.workshopForm.setValue({ title, categoryId, capacity, description });
                 this.success.set('Workshop updated successfully.');
-                this.refresh$.next(undefined);
             } else {
                 void this.router.navigate(['/organizer', 'workshops', workshop.id]);
             }
@@ -158,6 +163,7 @@ export class OrganizerDashboard implements OnInit {
         }
 
         this.clearMessages();
+        this.feedbackArea.set('workshop');
         this.run(this.workshopsApi.remove(workshop.id), () => {
             void this.router.navigate(['/organizer']);
         });
@@ -170,6 +176,8 @@ export class OrganizerDashboard implements OnInit {
             return;
         }
 
+        this.clearMessages();
+        this.feedbackArea.set('row');
         const start = new Date(session.startsAt);
         const end = new Date(session.endsAt);
         const durationMinutes = (end.getTime() - start.getTime()) / 60000;
@@ -179,7 +187,6 @@ export class OrganizerDashboard implements OnInit {
             return;
         }
 
-        this.clearMessages();
         this.editingSessionId.set(session.id);
         this.sessionForm.setValue({
             title: session.title,
@@ -189,7 +196,10 @@ export class OrganizerDashboard implements OnInit {
         });
     }
 
-    resetSessionForm(): void {
+    resetSessionForm(clearFeedback = true): void {
+        if (clearFeedback) {
+            this.clearMessages();
+        }
         this.editingSessionId.set(null);
         this.sessionForm.reset();
     }
@@ -200,6 +210,8 @@ export class OrganizerDashboard implements OnInit {
         if (!workshop || this.busy() || this.loading() || !this.canManageWorkshop(workshop)) {
             return;
         }
+        this.clearMessages();
+        this.feedbackArea.set('session');
         if (this.sessionForm.invalid) {
             this.sessionForm.markAllAsTouched();
             this.error.set('Complete all session fields correctly.');
@@ -216,12 +228,12 @@ export class OrganizerDashboard implements OnInit {
         const { title } = this.sessionForm.getRawValue();
         const request: SessionInput = { title: title.trim(), startsAt: times.start.toISOString(), endsAt: times.end.toISOString() };
         const sessionId = this.editingSessionId();
-        this.clearMessages();
         const request$ = sessionId === null ? this.sessionsApi.create(workshop.id, request) : this.sessionsApi.update(workshop.id, sessionId, request);
 
-        this.run(request$, () => {
+        this.run(request$, session => {
+            this.management.update(data => data ? { ...data, sessions: [...data.sessions.filter(item => item.id !== session.id), session].sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt) || a.id - b.id) } : data);
+            this.resetSessionForm(false);
             this.success.set(sessionId === null ? 'Session created successfully.' : 'Session updated successfully.');
-            this.refresh$.next(undefined);
         });
     }
 
@@ -236,9 +248,13 @@ export class OrganizerDashboard implements OnInit {
         }
 
         this.clearMessages();
+        this.feedbackArea.set('row');
         this.run(this.sessionsApi.remove(workshop.id, session.id), () => {
+            this.management.update(data => data ? { ...data, sessions: data.sessions.filter(item => item.id !== session.id) } : data);
+            if (this.editingSessionId() === session.id) {
+                this.resetSessionForm(false);
+            }
             this.success.set('Session deleted successfully.');
-            this.refresh$.next(undefined);
         });
     }
 
@@ -290,7 +306,7 @@ export class OrganizerDashboard implements OnInit {
         const empty: EditorResult = { categories: [], management: null, creating: false, error: null };
         this.management.set(null);
         this.creatingWorkshop.set(false);
-        this.resetSessionForm();
+        this.resetSessionForm(false);
         this.error.set(null);
         this.loading.set(true);
 
@@ -327,7 +343,7 @@ export class OrganizerDashboard implements OnInit {
         this.management.set(data);
         const { title, categoryId, capacity, description } = data.workshop;
         this.workshopForm.setValue({ title, categoryId, capacity, description });
-        this.resetSessionForm();
+        this.resetSessionForm(false);
     }
 
     private canManageWorkshop(workshop: Workshop): boolean {
@@ -381,7 +397,8 @@ export class OrganizerDashboard implements OnInit {
         return 'The operation could not be confirmed. Refresh the dashboard before trying again.';
     }
 
-    private clearMessages(): void {
+    clearMessages(): void {
+        this.feedbackArea.set('page');
         this.error.set(null);
         this.success.set(null);
     }
