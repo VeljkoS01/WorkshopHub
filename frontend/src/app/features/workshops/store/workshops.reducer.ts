@@ -1,19 +1,23 @@
+import { createEntityAdapter } from '@ngrx/entity';
+import type { EntityState } from '@ngrx/entity';
 import { createReducer, on } from '@ngrx/store';
-import type { PaginatedWorkshops, WorkshopQuery } from '../models/workshop.model';
+import type { PaginationMeta, Workshop, WorkshopQuery } from '../models/workshop.model';
 import { loadWorkshops, loadWorkshopsSuccess, loadWorkshopsFailure } from './workshops.actions';
 
 export const workshopsFeatureKey = 'workshops';
 
-export interface WorkshopsState {
+export interface WorkshopsState extends EntityState<Workshop> {
     loading: boolean;
-    result: PaginatedWorkshops | null;
+    meta: PaginationMeta | null;
     error: string | null;
     query: WorkshopQuery;
 }
 
-export const initialState: WorkshopsState = {
+export const workshopsAdapter = createEntityAdapter<Workshop>();
+
+export const initialState: WorkshopsState = workshopsAdapter.getInitialState({
     loading: false,
-    result: null,
+    meta: null,
     error: null,
     query: {
         page: 1,
@@ -21,27 +25,27 @@ export const initialState: WorkshopsState = {
         sortBy: 'title',
         sortOrder: 'ASC'
     }
-};
+});
 
 export const workshopsReducer = createReducer(
     initialState,
-    on(loadWorkshops, (state, { query }) => ({
+    on(loadWorkshops, (state, { query }) => workshopsAdapter.removeAll({
         ...state,
         loading: true,
-        result: null,
+        meta: null,
         error: null,
         query
     })),
-    on(loadWorkshopsSuccess, (state, { result }) => ({
+    on(loadWorkshopsSuccess, (state, { result }) => workshopsAdapter.setAll(result.data, {
         ...state,
         loading: false,
-        result,
+        meta: result.meta,
         error: null
     })),
-    on(loadWorkshopsFailure, (state, { error }) => ({
+    on(loadWorkshopsFailure, (state, { error }) => workshopsAdapter.removeAll({
         ...state,
         loading: false,
-        result: null,
+        meta: null,
         error
     }))
 );
