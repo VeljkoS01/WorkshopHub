@@ -15,7 +15,7 @@ All registered users can access their account page. Public registration creates 
 
 ## Technology stack
 
-- **Frontend:** Angular 22, TypeScript, RxJS, NgRx Store and Effects, Reactive Forms, Flatpickr.
+- **Frontend:** Angular 22, TypeScript, RxJS, NgRx Store, Effects and Entity, Reactive Forms, Flatpickr.
 - **Backend:** NestJS 12, TypeScript, TypeORM, Passport JWT, bcrypt, class-validator and class-transformer.
 - **Database:** PostgreSQL 17, managed locally with Docker Compose.
 - **Development:** Node.js, npm and Git.
