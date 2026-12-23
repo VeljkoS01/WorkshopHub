@@ -1,9 +1,16 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
-import { workshopsFeatureKey } from './workshops.reducer';
+import { workshopsAdapter, workshopsFeatureKey } from './workshops.reducer';
 import type { WorkshopsState } from './workshops.reducer';
 
 export const selectWorkshopsState = createFeatureSelector<WorkshopsState>(
     workshopsFeatureKey
+);
+
+const { selectAll } = workshopsAdapter.getSelectors();
+
+export const selectAllWorkshops = createSelector(
+    selectWorkshopsState,
+    selectAll
 );
 
 export const selectWorkshopsLoading = createSelector(
@@ -11,9 +18,9 @@ export const selectWorkshopsLoading = createSelector(
     state => state.loading
 );
 
-export const selectWorkshopsResult = createSelector(
+export const selectWorkshopsMeta = createSelector(
     selectWorkshopsState,
-    state => state.result
+    state => state.meta
 );
 
 export const selectWorkshopsError = createSelector(
@@ -28,16 +35,17 @@ export const selectWorkshopsQuery = createSelector(
 
 export const selectWorkshopListViewModel = createSelector(
     selectWorkshopsLoading,
-    selectWorkshopsResult,
+    selectAllWorkshops,
+    selectWorkshopsMeta,
     selectWorkshopsError,
     selectWorkshopsQuery,
-    (loading, result, error, query) => ({
+    (loading, workshops, meta, error, query) => ({
         loading,
-        workshops: result?.data ?? [],
-        total: result?.meta.total ?? 0,
-        page: result?.meta.page ?? query.page ?? 1,
-        limit: result?.meta.limit ?? query.limit ?? 9,
-        totalPages: result?.meta.totalPages ?? 0,
+        workshops,
+        total: meta?.total ?? 0,
+        page: meta?.page ?? query.page ?? 1,
+        limit: meta?.limit ?? query.limit ?? 9,
+        totalPages: meta?.totalPages ?? 0,
         error,
         query
     })
